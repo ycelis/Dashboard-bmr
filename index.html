@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- CSP: solo scripts propios (incluye pptxgen.bundle.js local); conexiones solo a Monday y al corrector.
      Si usas un corrector LanguageTool propio, agrega su dominio en connect-src. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://api.monday.com https://api.languagetool.org; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://api.monday.com https://api.languagetool.org https://graph.microsoft.com https://login.microsoftonline.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>BMR · Business Monthly Review</title>
 <script src="pptxgen.bundle.js"></script>
@@ -32,6 +32,13 @@ main{padding:20px 24px;max-width:1500px;margin:0 auto}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:14px}
 .card{background:#fff;border:1px solid var(--bd);border-radius:8px;padding:14px;border-left:5px solid var(--amber)}
 .card.Done{border-left-color:var(--green)}.card.Stuck{border-left-color:var(--red)}
+.mgrs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.mg{background:#fff;border:1px solid var(--bd);border-radius:8px;padding:8px 12px;cursor:pointer;font-size:13px;text-align:left;color:inherit}
+.mg b{display:block;font-size:13px}.mg span{font-size:12px;color:var(--mut)}
+.mg.on{border-color:var(--navy);box-shadow:0 0 0 1px var(--navy)}
+.mg.full{border-left:5px solid var(--green)}.mg.full span{color:var(--green);font-weight:600}
+.cmp{font-size:11px;font-weight:600;border-radius:10px;padding:2px 8px;background:#fdf3dc;color:#b7791f;white-space:nowrap}
+.cmp.ok{background:#e3f5ea;color:var(--green)}
 .card-h{display:flex;gap:8px;align-items:center;margin-bottom:8px}
 .card-h h3{font-size:15px;flex:1}
 .card-h small{color:var(--mut);font-size:11px}
@@ -113,7 +120,10 @@ button.lum{padding:2px 9px;font-size:11px;background:#fff;color:var(--purple,#7c
 .mpend-status{display:inline-block;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600}
 .mpend-status.Workingonit,.mpend-status.Working{background:#fef3c7;color:#92400e}
 .mpend-status.Done{background:#dcfce7;color:#166534}
-.mpend-status.Stuck{background:#fee2e2;color:#991b1b}
+.hide{display:none!important}
+.mpend-status.Stuck,.mpend-status.Conbloqueante{background:#fee2e2;color:#991b1b}
+.mpend-status.Pendiente{background:#fef3c7;color:#92400e}
+.mpend-status.Realizado{background:#dcfce7;color:#166534}
 .mpend-badge{display:inline-block;padding:2px 6px;border-radius:4px;font-size:11px;font-weight:600}
 .mpend-badge.red{background:#fee2e2;color:var(--red)}
 .mpend-badge.amb{background:#fef3c7;color:#b7791f}
@@ -124,6 +134,41 @@ button.lum{padding:2px 9px;font-size:11px;background:#fff;color:var(--purple,#7c
 .mfilter-btn.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 .mexec-toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px;background:#fff;border:1px solid var(--bd);border-radius:8px;padding:10px 14px}
 .mexec-toolbar select{min-width:220px}
+/* Etiquetas, agenda y calendario de Reuniones */
+.mbar select.nsel{max-width:150px}
+.mchip{display:inline-block;border-radius:10px;padding:1px 8px;font-size:11px;font-weight:600;margin:0 4px 4px 0;background:#eef1f5;color:var(--tx)}
+.mchip.resp{background:#e8f0fe;color:var(--blue)}
+.mchip.c0{background:#fee2e2;color:#991b1b}.mchip.c1{background:#fef3c7;color:#92400e}.mchip.c2{background:#dcfce7;color:#166534}
+.mchip.cr{background:#f1f5f9;color:var(--mut);font-weight:400}
+.mrow2{display:flex;gap:6px}.mrow2 select{flex:1;min-width:0}
+.mag-sec{background:#fff;border:1px solid var(--bd);border-radius:8px;padding:14px 16px}
+.mag-sec h3{font-size:15px;color:var(--navy);margin-bottom:10px;display:flex;gap:8px;align-items:center;border-bottom:2px solid var(--navy);padding-bottom:6px}
+.mag-sec h3 i{font-style:normal;font-size:13px;font-weight:400;color:var(--mut);margin-left:auto}
+.mag-sec.red h3{border-bottom-color:var(--red)}.mag-sec.amb h3{border-bottom-color:var(--amber)}
+.mag-row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--bd)}
+.mag-row:last-child{border-bottom:none}
+.mag-note{font-size:12px;color:var(--mut);margin-top:2px;white-space:pre-wrap}
+.mag-warn{background:#fff1f1;border:1px solid #ffd7d9;color:#991b1b;border-radius:6px;padding:8px 10px;font-weight:600}
+.mag-head{background:#fff;border:1px solid var(--bd);border-radius:8px;padding:12px 16px}
+.mag-head b{font-size:16px;color:var(--navy)}
+.mcal-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.mcal-head b{font-size:16px;color:var(--navy);min-width:170px;text-align:center}
+.mcal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.mcal-dow{font-size:11px;font-weight:700;color:var(--mut);text-align:center;text-transform:uppercase}
+.mcal-d{min-height:84px;background:#fff;border:1px solid var(--bd);border-radius:6px;padding:4px 6px;font-size:12px;display:flex;flex-direction:column;gap:2px;overflow:hidden}
+.mcal-d.out{opacity:.45}.mcal-d.we{background:#f8fafc}
+.mcal-d.today{outline:2px solid var(--blue);outline-offset:-1px}
+.mcal-d.co{background:#fde8e8;border-color:#f5b5b8}
+.mcal-d.mx{background:#efeafc;border-color:#cfc2f3}
+.mcal-d.co.mx{background:linear-gradient(135deg,#fde8e8 50%,#efeafc 50%)}
+.mcal-n{font-weight:700}.mcal-d.co .mcal-n{color:var(--red)}
+.mcal-tags{display:flex;flex-wrap:wrap;gap:2px}
+.mcal-tag{font-size:10px;font-weight:700;border-radius:3px;padding:0 4px;line-height:1.6;display:inline-block}
+.mcal-tag.co{background:var(--red);color:#fff}.mcal-tag.mx{background:#7c5cd8;color:#fff}
+.mcal-tag.meet{background:var(--blue);color:#fff}.mcal-tag.due{background:var(--amber);color:#3d2a00}
+.mcal-hn{font-size:10px;line-height:1.25;color:var(--tx)}
+.mcal-legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--mut);align-items:center}
+.mcal-list{list-style:none;font-size:13px}.mcal-list li{padding:3px 0;display:flex;gap:8px;align-items:baseline}
 
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:8px;font-size:13px;max-width:560px;z-index:50}
 /* Configuración */
@@ -170,8 +215,13 @@ button.lum{padding:2px 9px;font-size:11px;background:#fff;color:var(--purple,#7c
   <select id="f-mes" title="Mes"></select>
   <button class="tab on" data-v="edit" data-i18n="tab_edit">Captura</button>
   <button class="tab" data-v="slide" data-i18n="tab_slide">Diapositiva gerencial</button>
-  <button class="tab" data-v="meet"><span data-i18n="tab_meet">Reuniones</span> <b id="m-badge" class="badge hide"></b></button>
+  <button class="tab" id="tab-meet" data-v="meet"><span data-i18n="tab_meet">Reuniones</span> <b id="m-badge" class="badge hide"></b></button>
   <button class="sec" id="b-refresh" data-i18n="refresh">Actualizar</button>
+  <button class="sec" id="b-xl-open" data-i18n="xl_open">Abrir Excel en línea</button>
+  <button class="sec" id="b-xl-file" data-i18n="xl_link">Vincular archivo de OneDrive</button>
+  <button class="sec" id="b-xl-imp" data-i18n="xl_import">Importar Excel</button>
+  <input type="file" id="xl-file" accept=".xlsx" class="hide">
+  <button class="sec" id="b-xlsx" data-i18n="xl_btn">Descargar Excel por gerente</button>
   <button class="sec" id="b-cfg" data-i18n="settings">Configuración</button>
   <button class="sec" id="b-lang" title="Español / English">EN</button>
   <button class="sec hide" id="b-tr" data-i18n="tr_btn">🌐 Activar traducción</button>
@@ -182,11 +232,26 @@ button.lum{padding:2px 9px;font-size:11px;background:#fff;color:var(--purple,#7c
   <div id="msg"></div>
 
   <section id="cfg" class="hide">
-    <h2 data-i18n="cfg_h">Conexión con Monday</h2>
+    <h2 data-i18n="cfg_h">Conexión de datos</h2>
+    <label for="c-src" class="lbl" data-i18n="cfg_src">Fuente de datos</label>
+    <select id="c-src" class="txt">
+      <option value="excel" data-i18n="src_excel">Excel en línea (OneDrive)</option>
+      <option value="monday" data-i18n="src_monday">Monday (tablero)</option>
+    </select>
+    <div id="xl-box" class="hide">
+      <p data-i18n="xl_help">El dashboard lee y escribe el Excel de OneDrive en línea con tu cuenta de Microsoft.</p>
+      <p><b id="xl-redir"></b></p>
+      <input class="txt" id="c-xl-url" placeholder="Enlace del Excel en línea" data-i18n-ph="xl_url">
+      <input class="txt" id="c-xl-client" placeholder="Application (client) ID de la app de Entra ID" data-i18n-ph="xl_client">
+      <input class="txt" id="c-xl-tenant" placeholder="Tenant ID (opcional; por defecto «organizations»)" data-i18n-ph="xl_tenant">
+      <button class="sec" id="c-xl-login" data-i18n="xl_login">Iniciar sesión con Microsoft</button>
+    </div>
+    <div id="mo-box" class="hide">
     <p data-i18n="cfg_p">Usa tu token personal de Monday (Avatar → Developers → My access tokens). Se guarda solo en este navegador y respeta tus permisos sobre el tablero.</p>
     <input class="txt" id="c-token" type="password" placeholder="Token de Monday" data-i18n-ph="cfg_token">
     <input class="txt" id="c-board" placeholder="Board ID" value="18439845138">
     <input class="txt" id="c-meet" placeholder="Board ID de Reuniones (Managers Meeting)" data-i18n-ph="cfg_meet">
+    </div>
     <input class="txt" id="c-lt" placeholder="URL del corrector (LanguageTool)" data-i18n-ph="cfg_lt">
     <label for="c-ai" class="lbl" data-i18n="cfg_ai">Asistente de redacción</label>
     <select id="c-ai" class="txt">
@@ -201,6 +266,7 @@ button.lum{padding:2px 9px;font-size:11px;background:#fff;color:var(--purple,#7c
 
   <section id="v-edit" class="hide">
     <div class="kpis" id="kpis"></div>
+    <div id="mgrs" class="mgrs"></div>
     <div id="groups"></div>
   </section>
 
@@ -210,9 +276,14 @@ button.lum{padding:2px 9px;font-size:11px;background:#fff;color:var(--purple,#7c
       <div class="mviews">
         <button class="mview-btn on" id="btn-mview-kanban" data-mv="kanban" data-i18n="m_view_kanban">Tablero Kanban</button>
         <button class="mview-btn" id="btn-mview-exec" data-mv="exec" data-i18n="m_view_exec">Resumen Ejecutivo & Pendientes</button>
+        <button class="mview-btn" id="btn-mview-agenda" data-mv="agenda" data-i18n="m_view_agenda">Agenda próxima reunión</button>
+        <button class="mview-btn" id="btn-mview-cal" data-mv="cal" data-i18n="m_view_cal">Calendario</button>
       </div>
       <label class="mhide" id="m-hide-wrap"><input type="checkbox" id="m-hide" checked> <span data-i18n="m_hide">Ocultar los hechos</span></label>
       <input class="txt" id="m-new" placeholder="Nuevo tema, acuerdo o pendiente" data-i18n-ph="m_new" maxlength="200">
+      <select id="m-new-resp" class="nsel hide"></select>
+      <select id="m-new-crit" class="nsel hide"></select>
+      <select id="m-new-st" class="nsel"></select>
       <button id="m-add" data-i18n="m_add">Agregar</button>
       <button class="sec" id="m-copy" data-i18n="m_copy">Copiar resumen</button>
       <button class="sec" id="m-ics" data-i18n="m_ics">Recordatorio semanal</button>
@@ -223,6 +294,8 @@ button.lum{padding:2px 9px;font-size:11px;background:#fff;color:var(--purple,#7c
     <div class="malerts" id="m-prev"></div>
     <div id="m-board" class="mboard"></div>
     <div id="m-exec-wrap" class="mexec-wrap hide"></div>
+    <div id="m-ag-wrap" class="mexec-wrap hide"></div>
+    <div id="m-cal-wrap" class="mexec-wrap hide"></div>
   </section>
 
   <section id="v-slide" class="hide">
@@ -265,7 +338,7 @@ const I18N = {
         m_a_over: "Vencidos", m_a_soon: "Vencen en los próximos 7 días", m_a_stuck: "Bloqueados", m_a_noown: "Sin responsable",
         m_a_nodate: "Sin fecha compromiso", m_a_stale: "Sin movimiento en más de 14 días",
         m_late: "hace {n} d", m_in: "en {n} d", m_today: "hoy", m_more: "y {n} más",
-        m_setup_h: "Faltan columnas en el tablero de Monday: {c}. Sin ellas no se puede escribir la minuta ni hay alertas de vencimiento.", m_setup_b: "Crear columnas en Monday",
+        m_setup_h: "Faltan columnas en el tablero de Monday: {c}. Sin ellas no se pueden registrar minuta, fecha compromiso, responsable ni criticidad.", m_setup_b: "Crear columnas en Monday",
         m_setup_c: "Se crearán en el tablero de Monday las columnas: {c}. ¿Continuar?", m_col_date: "Fecha compromiso", m_col_notes: "Minuta",
         m_copy: "Copiar resumen", m_copied: "Resumen copiado. Pégalo en el correo o en la invitación de la reunión.", m_sum_h: "Resumen para la próxima reunión",
         m_prev: "Reunión anterior", m_prev_still: "Siguen pendientes", m_prev_solved: "Resueltos desde entonces", m_prev_new: "Nuevos desde entonces",
@@ -278,6 +351,18 @@ const I18N = {
         m_ics: "Recordatorio semanal", m_ics_ok: "Descargado. Ábrelo para agregar a tu calendario el recordatorio de cada miércoles a las 10:00 (puedes cambiar la hora allí).",
         m_ics_title: "Reunión de managers: revisar pendientes", m_ics_desc: "Abre el dashboard BMR → Reuniones para ver los pendientes y las alertas.",
         m_view_kanban: "Tablero Kanban", m_view_exec: "Resumen Ejecutivo & Pendientes",
+        m_view_agenda: "Agenda próxima reunión", m_view_cal: "Calendario",
+        st_pend: "Pendiente", st_block: "Con bloqueante", st_done: "Realizado",
+        m_resp_lbl: "Responsable", m_resp_ph: "Responsable…", m_resp_all: "Todos", m_resp_new: "+ Otro responsable…", m_resp_new_p: "Nombre del responsable:", m_crit_lbl: "Criticidad", m_crit_ph: "Criticidad…",
+        crit_high: "Alta", crit_med: "Media", crit_low: "Baja", m_created: "Creado", m_by: "por",
+        m_col_resp: "Responsable", m_col_crit: "Criticidad",
+        m_ag_title: "Agenda de la próxima reunión", m_ag_next: "Próxima reunión", m_ag_block: "Con bloqueante", m_ag_pend: "Pendientes",
+        m_ag_done: "Realizados", m_ag_none: "Nada pendiente para tratar ✓", m_ag_copy: "Copiar agenda", m_ag_print: "Imprimir agenda",
+        m_ag_copied: "Agenda copiada. Pégala en el correo o en la invitación de la reunión.",
+        m_ag_hol: "Atención: la reunión cae en un día festivo de {c}.",
+        m_cal_today: "Hoy", m_cal_co: "Festivo Colombia", m_cal_mx: "Festivo México", m_cal_meet: "Reunión", m_cal_due: "vencen",
+        m_cal_hols: "Festivos del mes", m_cal_nohol: "Sin festivos este mes", m_cal_dow: "L,M,X,J,V,S,D",
+        m_cal_note: "Colombia: Ley Emiliani (festivos al lunes). México: Ley Federal del Trabajo; Jueves y Viernes Santo son tradicionales, no oficiales.",
         m_comment_lbl: "Comentario de lo visto", m_comment_ph: "Comentario / temas vistos en la reunión…",
         m_sum_lbl: "Resumen ejecutivo", m_sum_ph: "Resumen ejecutivo del tema / reunión…",
         m_pend_lbl: "Pendientes que quedaron", m_pend_ph: "Pendientes / acuerdos que quedaron…",
@@ -289,16 +374,37 @@ const I18N = {
         m_exec_copy_btn: "Copiar informe ejecutivo", m_exec_copy_ok: "Resumen ejecutivo copiado al portapapeles listo para enviar por correo o Teams.",
         m_exec_print_btn: "Imprimir informe", m_f_all: "Todos", m_f_over: "Vencidos", m_f_soon: "Próx. 7 días", m_f_stuck: "Bloqueados", m_f_noown: "Sin responsable",
         m_col_topic: "Tema / Pendiente", m_col_owner: "Responsable", m_col_due: "Fecha límite", m_col_status: "Estado",
-        cfg_h: "Conexión con Monday", cfg_token: "Token de Monday", cfg_save: "Guardar y conectar",
+        cfg_h: "Conexión de datos", cfg_token: "Token de Monday", cfg_save: "Guardar y conectar",
+        cfg_src: "Fuente de datos", src_excel: "Excel en línea (OneDrive)", src_monday: "Monday (tablero)",
+        xl_url: "Enlace del Excel en línea", xl_open: "Abrir Excel en línea", xl_import: "Importar Excel",
+        xl_link: "Vincular archivo de OneDrive", xl_linked: "Archivo vinculado: ", xl_nofs: "Este navegador no permite vincular archivos. Usa Edge o Chrome, o «Importar Excel».",
+        xl_perm: "Falta permiso para leer el archivo vinculado. Pulsa «Vincular archivo de OneDrive» para reconectarlo.",
+        xl_ro: "Falta permiso de escritura en el archivo vinculado. Pulsa «Vincular archivo de OneDrive» y acepta el permiso para guardar los cambios.",
+
+        xl_client: "Application (client) ID de la app de Entra ID", xl_tenant: "Tenant ID (opcional; por defecto «organizations»)",
+        xl_login: "Iniciar sesión con Microsoft",
+        xl_share_hint: "No se encontró el archivo. Pega el enlace de «Compartir → Copiar vínculo» del Excel.",
+        xl_help: "El dashboard lee y escribe el Excel de OneDrive en línea con tu cuenta de Microsoft. Requiere una app registrada en Entra ID (tipo «Aplicación de página única») con permisos delegados Files.ReadWrite y User.Read, y la Redirect URL de abajo. La página debe servirse por https o http://localhost; no funciona abierta como archivo. Sin inicio de sesión, «Importar Excel» carga un .xlsx descargado.",
+        e_read_xl: "No se pudo leer el Excel en línea: ", e_save_xl: "No se pudo guardar en el Excel en línea: ",
+        xl_http: "El inicio de sesión de Microsoft requiere la página servida por http(s) (https o localhost), no abierta como archivo.",
+        xl_noclient: "Escribe primero el Client ID de la app de Entra ID.", xl_login_req: "Inicia sesión con Microsoft primero (Configuración).",
+        xl_net: "Sin conexión con Microsoft (red, VPN/proxy o bloqueo del navegador).",
+        xl_state: "No se pudo validar el inicio de sesión de Microsoft (state inválido). Inténtalo de nuevo.", xl_login_err: "Falló el inicio de sesión de Microsoft: ",
+        xl_bad: "No se pudo leer el archivo: ", xl_nocols: "El Excel debe tener las columnas Área, Status y Mes.",
+        xl_imported: "Filas importadas: ", xl_noimp: "Aún no hay datos. Usa «Importar Excel» con el .xlsx descargado de OneDrive.",
+        mu_nomeet: "La pestaña Reuniones necesita un token de Monday (Configuración).",
         cfg_p: "Usa tu token personal de Monday (Avatar → Developers → My access tokens). Se guarda solo en este navegador y respeta tus permisos sobre el tablero.",
         pptx: "Descargar PowerPoint", print: "Imprimir / PDF",
+        xl_btn: "Descargar Excel por gerente", xl_empty: "No hay datos para exportar.",
         hint: "Las diapositivas se arman solas con lo que los gerentes capturan en la pestaña Captura.",
         board: "Tablero: ", upd: "Actualizado ", nochg: "Sin cambios · ", month: "Mes", all: "Todos los meses",
         kpi_areas: "Áreas reportadas", kpi_filled: "Con los 4 campos diligenciados", no_areas: "No hay áreas para este mes.",
+        mg_all: "Todos", mg_none: "(Sin gerente)", mg_done: "completas", mg_full: "✓ Completo",
         ind: "BMR · Indicadores", noinfo: "Sin información", nodata_m: "Sin datos para este mes", nodata_p: "sin datos",
         ch_front: "Estado por frente", ch_dist: "Distribución por estado", ch_fields: "Campos diligenciados (% de áreas)",
-        ch_month: "Estado por mes", areas: "Áreas",
+        ch_month: "Estado por mes", areas: "Áreas", m_topics: "temas",
         saving: "Guardando…", saved: "Guardado ✓", err: "Error", nocol: "Sin columna",
+        saved_local: "Solo local", xl_local: "Cambio guardado SOLO en este navegador: no se escribió en el Excel en línea porque no hay sesión de Microsoft. En Configuración pon el Client ID de Entra ID y pulsa «Iniciar sesión con Microsoft» (abre el dashboard con Abrir dashboard.cmd, no con doble clic).",
         e_read: "No se pudo leer Monday: ", e_save: "No se pudo guardar en Monday: ",
         e_tr: "Tu navegador no soporta traducción automática del contenido (requiere Chrome/Edge reciente). Se mostrará en el idioma original.",
         e_tr_click: "Para traducir el contenido, pulsa el botón «Activar traducción»: el navegador debe descargar el idioma (solo la primera vez).",
@@ -321,7 +427,7 @@ const I18N = {
         m_a_over: "Overdue", m_a_soon: "Due in the next 7 days", m_a_stuck: "Blocked", m_a_noown: "No owner",
         m_a_nodate: "No due date", m_a_stale: "No activity for over 14 days",
         m_late: "{n} d late", m_in: "in {n} d", m_today: "today", m_more: "and {n} more",
-        m_setup_h: "The Monday board is missing columns: {c}. Without them you cannot write minutes and there are no due-date alerts.", m_setup_b: "Create columns in Monday",
+        m_setup_h: "The Monday board is missing columns: {c}. Without them you cannot record minutes, due date, owner or criticality.", m_setup_b: "Create columns in Monday",
         m_setup_c: "These columns will be created on the Monday board: {c}. Continue?", m_col_date: "Due date", m_col_notes: "Minutes",
         m_copy: "Copy summary", m_copied: "Summary copied. Paste it in the email or meeting invite.", m_sum_h: "Summary for the next meeting",
         m_prev: "Previous meeting", m_prev_still: "Still pending", m_prev_solved: "Resolved since then", m_prev_new: "New since then",
@@ -334,6 +440,18 @@ const I18N = {
         m_ics: "Weekly reminder", m_ics_ok: "Downloaded. Open it to add the every-Wednesday 10:00 reminder to your calendar (you can change the time there).",
         m_ics_title: "Managers meeting: review pending items", m_ics_desc: "Open the BMR dashboard → Meetings to see pending items and alerts.",
         m_view_kanban: "Kanban Board", m_view_exec: "Executive Summary & Pending Items",
+        m_view_agenda: "Next meeting agenda", m_view_cal: "Calendar",
+        st_pend: "Pending", st_block: "Blocked", st_done: "Done",
+        m_resp_lbl: "Owner", m_resp_ph: "Owner…", m_resp_all: "Everyone", m_resp_new: "+ Other owner…", m_resp_new_p: "Owner name:", m_crit_lbl: "Criticality", m_crit_ph: "Criticality…",
+        crit_high: "High", crit_med: "Medium", crit_low: "Low", m_created: "Created", m_by: "by",
+        m_col_resp: "Owner", m_col_crit: "Criticality",
+        m_ag_title: "Next meeting agenda", m_ag_next: "Next meeting", m_ag_block: "Blocked", m_ag_pend: "Pending",
+        m_ag_done: "Done", m_ag_none: "Nothing pending to discuss ✓", m_ag_copy: "Copy agenda", m_ag_print: "Print agenda",
+        m_ag_copied: "Agenda copied. Paste it in the email or meeting invite.",
+        m_ag_hol: "Heads-up: the meeting falls on a public holiday in {c}.",
+        m_cal_today: "Today", m_cal_co: "Colombia holiday", m_cal_mx: "Mexico holiday", m_cal_meet: "Meeting", m_cal_due: "due",
+        m_cal_hols: "Holidays this month", m_cal_nohol: "No holidays this month", m_cal_dow: "Mon,Tue,Wed,Thu,Fri,Sat,Sun",
+        m_cal_note: "Colombia: Emiliani law (holidays moved to Monday). Mexico: Federal Labor Law; Holy Thursday and Friday are traditional, not official.",
         m_comment_lbl: "Meeting Discussion / Notes", m_comment_ph: "Comments / topics discussed in the meeting…",
         m_sum_lbl: "Executive Summary", m_sum_ph: "Executive summary of the topic / meeting…",
         m_pend_lbl: "Pending Action Items", m_pend_ph: "Pending items / agreements remaining…",
@@ -344,17 +462,38 @@ const I18N = {
         m_exec_no_pendings: "No open pending items recorded.", m_exec_no_comments: "No meeting comments recorded yet.",
         m_exec_copy_btn: "Copy executive report", m_exec_copy_ok: "Executive summary copied to clipboard ready to send via email or Teams.",
         m_exec_print_btn: "Print report", m_f_all: "All", m_f_over: "Overdue", m_f_soon: "Next 7 days", m_f_stuck: "Blocked", m_f_noown: "No owner",
+        xl_link: "Link OneDrive file", xl_linked: "Linked file: ", xl_nofs: "This browser cannot link files. Use Edge or Chrome, or «Import Excel».",
+        xl_perm: "Permission to read the linked file is missing. Press «Link OneDrive file» to reconnect it.",
+        xl_ro: "Write permission to the linked file is missing. Press «Link OneDrive file» and accept the permission to save changes.",
+
         m_col_topic: "Topic / Pending Item", m_col_owner: "Owner", m_col_due: "Due Date", m_col_status: "Status",
-        cfg_h: "Monday connection", cfg_token: "Monday token", cfg_save: "Save and connect",
+        cfg_h: "Data connection", cfg_token: "Monday token", cfg_save: "Save and connect",
+        cfg_src: "Data source", src_excel: "Online Excel (OneDrive)", src_monday: "Monday (board)",
+        xl_url: "Online Excel link", xl_open: "Open online Excel", xl_import: "Import Excel",
+        xl_client: "Entra ID app Application (client) ID", xl_tenant: "Tenant ID (optional; default «organizations»)",
+        xl_login: "Sign in with Microsoft",
+        xl_share_hint: "File not found. Paste the «Share → Copy link» URL of the Excel.",
+        xl_help: "The dashboard reads and writes the online OneDrive Excel with your Microsoft account. It needs an app registered in Entra ID (type «Single-page application») with delegated permissions Files.ReadWrite and User.Read, and the Redirect URL below. The page must be served over https or http://localhost; it does not work opened as a file. Without sign-in, «Import Excel» loads a downloaded .xlsx.",
+        e_read_xl: "Could not read the online Excel: ", e_save_xl: "Could not save to the online Excel: ",
+        xl_http: "Microsoft sign-in needs the page served over http(s) (https or localhost), not opened as a file.",
+        xl_noclient: "Enter the Entra ID app Client ID first.", xl_login_req: "Sign in with Microsoft first (Settings).",
+        xl_net: "No connection with Microsoft (network, VPN/proxy or browser block).",
+        xl_state: "Microsoft sign-in could not be validated (invalid state). Try again.", xl_login_err: "Microsoft sign-in failed: ",
+        xl_bad: "Could not read the file: ", xl_nocols: "The Excel must have the columns Área, Status and Mes.",
+        xl_imported: "Rows imported: ", xl_noimp: "No data yet. Use «Import Excel» with the .xlsx downloaded from OneDrive.",
+        mu_nomeet: "The Reuniones tab needs a Monday token (Settings).",
         cfg_p: "Use your personal Monday token (Avatar → Developers → My access tokens). It is stored only in this browser and respects your permissions on the board.",
         pptx: "Download PowerPoint", print: "Print / PDF",
+        xl_btn: "Download Excel by manager", xl_empty: "No data to export.",
         hint: "Slides are built automatically from what managers enter in the Input tab.",
         board: "Board: ", upd: "Updated ", nochg: "No changes · ", month: "Month", all: "All months",
         kpi_areas: "Reported areas", kpi_filled: "With all 4 fields completed", no_areas: "No areas for this month.",
+        mg_all: "All", mg_none: "(No manager)", mg_done: "complete", mg_full: "✓ Complete",
         ind: "BMR · Indicators", noinfo: "No information", nodata_m: "No data for this month", nodata_p: "no data",
         ch_front: "Status by track", ch_dist: "Status distribution", ch_fields: "Completed fields (% of areas)",
-        ch_month: "Status by month", areas: "Areas",
+        ch_month: "Status by month", areas: "Areas", m_topics: "topics",
         saving: "Saving…", saved: "Saved ✓", err: "Error", nocol: "No column",
+        saved_local: "Local only", xl_local: "Change saved ONLY in this browser: it was not written to the online Excel because there is no Microsoft session. In Settings enter the Entra ID Client ID and click «Sign in with Microsoft» (open the dashboard with Abrir dashboard.cmd, not by double-clicking).",
         e_read: "Could not read Monday: ", e_save: "Could not save to Monday: ",
         e_tr: "Your browser does not support automatic content translation (requires a recent Chrome/Edge). Content will be shown in its original language.",
         e_tr_click: "To translate the content, press the “Enable translation” button: the browser needs to download the language (first time only).",
@@ -463,19 +602,348 @@ const cleanGroup = t => t.replace(/^BMR\s*/i, "").trim();
 function showMsg(t) { const m = $("msg"); m.textContent = t || ""; m.style.display = t ? "block" : "none"; }
 
 async function gql(query, variables) {
-  const res = await fetch(API, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "Authorization": token(), "API-Version": "2024-01" },
-    body: JSON.stringify({ query, variables })
-  });
+  let res;
+  try {
+    res = await fetch(API, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": token(), "API-Version": "2024-01" },
+      body: JSON.stringify({ query, variables })
+    });
+  } catch (e) {
+    throw new Error("sin conexión con api.monday.com (red, VPN/proxy o bloqueo del navegador). Revisa la consola (F12) · no connection to api.monday.com");
+  }
   if (!res.ok) throw new Error("Monday respondió HTTP " + res.status);
   const json = await res.json();
   if (json.errors && json.errors.length) throw new Error(json.errors[0].message);
   return json.data;
 }
 
+// ── Excel en línea (fuente de datos del BMR) ─────────────────────────────────
+// Los gerentes capturan en el Excel de OneDrive (una fila por área y mes) con las columnas:
+//   Grupo | Área | Gerente | Status | Mes | Highlights | Challenges | Operating Results | Solutions & Improvements
+// En vivo: Microsoft Graph (OAuth 2.0 código + PKCE; cada persona entra con su cuenta de Microsoft).
+// Respaldo: «Importar Excel» carga un .xlsx descargado y lo guarda en este navegador.
+const GRAPH = "https://graph.microsoft.com/v1.0";
+const XL_SCOPE = "Files.ReadWrite.All offline_access User.Read";
+const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const rndStr = n => b64u(crypto.getRandomValues(new Uint8Array(n)));
+const XL_DEFAULT = "https://ibm-my.sharepoint.com/:x:/r/personal/yeimi_celis_ibm_com/_layouts/15/doc2.aspx?action=editNew&sourcedoc=%7Bcea0ba82-909e-4803-aa95-e5ba6838cd8b%7D&wdExp=TEAMS-TREATMENT&web=1";
+const src = () => {
+  const v = localStorage.getItem("bmr_src");
+  return v === "monday" || (!v && token()) ? "monday" : "excel";
+};
+const xlUrl = () => (localStorage.getItem("bmr_xl_url") || "").trim() || XL_DEFAULT;
+const xlCfg = k => (localStorage.getItem("bmr_xl_" + k) || "").trim();
+const xlRedirect = () => location.origin + (location.pathname.endsWith("/") ? location.pathname + "index.html" : location.pathname);
+const xlHasLogin = () => !!(localStorage.getItem("bmr_xl_at") || localStorage.getItem("bmr_xl_rt"));
+const xlLive = () => !!(xlCfg("client") && xlHasLogin());
+const xlTenant = () => xlCfg("tenant") || "organizations";
+const xlColLetter = i => { let s = ""; for (i++; i > 0; i = Math.floor((i - 1) / 26)) s = String.fromCharCode(65 + (i - 1) % 26) + s; return s; };
+
+async function xlLogin() {
+  if (!/^https?:$/.test(location.protocol)) throw new Error(t("xl_http"));
+  if (!xlCfg("client")) throw new Error(t("xl_noclient"));
+  const verifier = rndStr(48), state = rndStr(16);
+  const challenge = b64u(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
+  sessionStorage.setItem("bmr_xl_pkce", JSON.stringify({ verifier, state }));
+  location.href = `https://login.microsoftonline.com/${encodeURIComponent(xlTenant())}/oauth2/v2.0/authorize?` + new URLSearchParams({
+    client_id: xlCfg("client"), response_type: "code", redirect_uri: xlRedirect(), response_mode: "query",
+    scope: XL_SCOPE, state, code_challenge: challenge, code_challenge_method: "S256"
+  });
+}
+async function xlTokenReq(params) {
+  let res;
+  try {
+    res = await fetch(`https://login.microsoftonline.com/${encodeURIComponent(xlTenant())}/oauth2/v2.0/token`, {
+      method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ client_id: xlCfg("client"), scope: XL_SCOPE, ...params })
+    });
+  } catch (e) { throw new Error(t("xl_net")); }
+  const j = await res.json().catch(() => ({}));
+  if (!res.ok || !j.access_token) throw new Error(j.error_description || j.error || "HTTP " + res.status);
+  localStorage.setItem("bmr_xl_at", j.access_token);
+  if (j.refresh_token) localStorage.setItem("bmr_xl_rt", j.refresh_token);
+  localStorage.setItem("bmr_xl_exp", String(Date.now() + (j.expires_in || 3600) * 1000 - 60000));
+}
+async function xlCallback() { // al volver de Microsoft con ?code=...&state=...
+  const p = new URLSearchParams(location.search);
+  if (!p.has("code") && !p.has("error")) return;
+  const saved = JSON.parse(sessionStorage.getItem("bmr_xl_pkce") || "null");
+  sessionStorage.removeItem("bmr_xl_pkce");
+  history.replaceState(null, "", location.pathname);
+  if (p.get("error")) { showMsg(t("xl_login_err") + (p.get("error_description") || p.get("error"))); return; }
+  if (!saved || saved.state !== p.get("state")) { showMsg(t("xl_state")); return; }
+  try {
+    await xlTokenReq({ grant_type: "authorization_code", code: p.get("code"), redirect_uri: xlRedirect(), code_verifier: saved.verifier });
+    localStorage.setItem("bmr_src", "excel");
+  } catch (e) { showMsg(t("xl_login_err") + e.message); }
+}
+let xlRefreshing = null;
+async function xlToken() {
+  if (!xlHasLogin()) throw new Error(t("xl_login_req"));
+  if (Date.now() >= +(localStorage.getItem("bmr_xl_exp") || 0)) {
+    const rt = localStorage.getItem("bmr_xl_rt");
+    if (!rt) throw new Error(t("xl_login_req"));
+    xlRefreshing = xlRefreshing || xlTokenReq({ grant_type: "refresh_token", refresh_token: rt }).finally(() => { xlRefreshing = null; });
+    await xlRefreshing;
+  }
+  return localStorage.getItem("bmr_xl_at");
+}
+async function xlApi(method, path, body) {
+  const headers = { "Authorization": "Bearer " + await xlToken() };
+  if (body) headers["Content-Type"] = "application/json";
+  let res;
+  try { res = await fetch(GRAPH + path, { method, headers, body: body ? JSON.stringify(body) : undefined }); }
+  catch (e) { throw new Error(t("xl_net")); }
+  if (!res.ok) {
+    if (res.status === 401) localStorage.setItem("bmr_xl_exp", "0"); // fuerza renovar el token en el siguiente intento
+    const j = await res.json().catch(() => ({}));
+    throw new Error("Graph HTTP " + res.status + (j.error && j.error.message ? " · " + j.error.message : ""));
+  }
+  return res.json();
+}
+let xlTarget = null; // { key, base, sheetId } del libro que se está leyendo
+async function xlResolve() {
+  const url = xlUrl();
+  if (xlTarget && xlTarget.key === url) return xlTarget;
+  const sid = "u!" + btoa(unescape(encodeURIComponent(url))).replace(/=+$/, "").replace(/\//g, "_").replace(/\+/g, "-");
+  let it;
+  try { it = await xlApi("GET", "/shares/" + sid + "/driveItem?$select=id,name,parentReference"); }
+  catch (e) { // el enlace de edición (doc2.aspx) no siempre es un enlace compartido: se busca en mi OneDrive por el GUID de sourcedoc
+    const g = (decodeURIComponent((url.match(/sourcedoc=([^&]+)/) || [])[1] || "")).replace(/[{}]/g, "").toLowerCase();
+    const list = g ? await xlApi("GET", "/me/drive/root/search(q='.xlsx')?$select=id,name,sharepointIds,parentReference&$top=200").catch(() => null) : null;
+    it = list && list.value.find(f => f.sharepointIds && String(f.sharepointIds.listItemUniqueId || "").toLowerCase() === g);
+    if (!it) throw new Error(e.message + " — " + t("xl_share_hint"));
+  }
+  const base = `/drives/${it.parentReference.driveId}/items/${it.id}/workbook`;
+  const sh = await xlApi("GET", base + "/worksheets?$select=id,name&$top=1");
+  xlTarget = { key: url, base, sheetId: sh.value[0].id, name: it.name.replace(/\.xlsx$/i, "") };
+  return xlTarget;
+}
+async function xlFetch() { // lee la primera hoja del Excel en línea
+  const tg = await xlResolve();
+  const r = await xlApi("GET", `${tg.base}/worksheets/${tg.sheetId}/usedRange(valuesOnly=true)?$select=address,values`);
+  const m = r.address.match(/!\$?([A-Z]+)\$?(\d+)/);
+  const c0 = m ? xlColIdx(m[1]) : 0, r0 = m ? +m[2] : 1;
+  const rows = r.values.map(row => row.map(v => v == null ? "" : String(v)));
+  const items = xlItems(rows, r0);
+  const colIds = {};
+  Object.entries(xlItems.cols).forEach(([k, i]) => { if (i >= 0) colIds[k] = xlColLetter(c0 + i); });
+  return { items, name: tg.name, colIds };
+}
+async function xlSave(item, k, val) {
+  const tg = await xlResolve();
+  await xlApi("PATCH", `${tg.base}/worksheets/${tg.sheetId}/range(address='${state.colIds[k]}${item.row}')`, { values: [[val]] });
+}
+const xlNorm = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
+const xlColIdx = ref => { let n = 0; for (const ch of ref.replace(/\d+/g, "")) n = n * 26 + ch.charCodeAt(0) - 64; return n - 1; };
+
+async function xlRead(file) { // .xlsx → matriz de filas (primera hoja)
+  const z = await JSZip.loadAsync(file);
+  const xml = async p => { const f = z.file(p); return f ? new DOMParser().parseFromString(await f.async("string"), "application/xml") : null; };
+  const wb = await xml("xl/workbook.xml"), rels = await xml("xl/_rels/workbook.xml.rels");
+  if (!wb || !rels) throw new Error("no es un .xlsx válido");
+  const rid = wb.getElementsByTagNameNS("*", "sheet")[0].getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships", "id");
+  const rel = [...rels.getElementsByTagNameNS("*", "Relationship")].find(r => r.getAttribute("Id") === rid);
+  const sheet = await xml("xl/" + rel.getAttribute("Target").replace(/^\/?(xl\/)?/, ""));
+  const ss = await xml("xl/sharedStrings.xml");
+  const shared = ss ? [...ss.getElementsByTagNameNS("*", "si")].map(si =>
+    [...si.getElementsByTagNameNS("*", "t")].filter(n => n.parentNode.localName !== "rPh").map(n => n.textContent).join("")) : [];
+  return [...sheet.getElementsByTagNameNS("*", "row")].map(r => {
+    const row = [];
+    row.n = +r.getAttribute("r") || 0; // número real de fila en la hoja
+    [...r.getElementsByTagNameNS("*", "c")].forEach(c => {
+      const ty = c.getAttribute("t"), v = c.getElementsByTagNameNS("*", "v")[0];
+      row[xlColIdx(c.getAttribute("r"))] = ty === "inlineStr" ? [...c.getElementsByTagNameNS("*", "t")].map(n => n.textContent).join("")
+        : v ? (ty === "s" ? shared[+v.textContent] : v.textContent) : "";
+    });
+    return row;
+  });
+}
+function xlItems(rows, startRow) { // filas → áreas (mismo modelo que usa el resto del dashboard)
+  const head = (rows[0] || []).map(xlNorm), ix = n => head.indexOf(n);
+  const c = { gid: ix("grupo"), name: ix("area"), person: ix("gerente"), status: ix("status"), mes: ix("mes"),
+    hi: ix("highlights"), ch: ix("challenges"), or: ix("operating results"), sol: ix("solutions & improvements") };
+  if (c.name < 0 || c.status < 0 || c.mes < 0) throw new Error(t("xl_nocols"));
+  xlItems.cols = c;
+  const g = (r, k) => c[k] < 0 ? "" : String(r[c[k]] ?? "").replace(/\r/g, "").trim();
+  const r0 = startRow || 1;
+  return rows.map((r, i) => ({ r, row: r.n || r0 + i })).slice(1).filter(({ r }) => g(r, "name")).map(({ r, row }) => ({
+    id: "x" + row, row, name: g(r, "name"), gid: g(r, "gid") || "Otros",
+    status: STATUSES.includes(g(r, "status")) ? g(r, "status") : "Working on it", mes: g(r, "mes"), person: g(r, "person"),
+    hi: g(r, "hi"), ch: g(r, "ch"), or: g(r, "or"), sol: g(r, "sol"), nums: {}
+  }));
+}
+function xlPersist() { localStorage.setItem("bmr_xl_data", JSON.stringify(state.items)); }
+// Archivo de OneDrive sincronizado en el PC: se elige una vez (File System Access API) y el dashboard lo relee solo.
+const idb = (mode, fn) => new Promise((ok, no) => {
+  const o = indexedDB.open("bmr", 1);
+  o.onupgradeneeded = () => o.result.createObjectStore("kv");
+  o.onerror = () => no(o.error);
+  o.onsuccess = () => { const r = fn(o.result.transaction("kv", mode).objectStore("kv")); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); };
+});
+let xlHandle; // undefined = aún no se ha leído de IndexedDB; null = no hay archivo vinculado
+async function xlHandleGet() {
+  if (xlHandle === undefined) xlHandle = await idb("readonly", s => s.get("xlh")).catch(() => null) || null;
+  return xlHandle;
+}
+async function xlLinkFile() { // botón: reconecta el archivo ya vinculado o elige uno nuevo
+  if (!window.showOpenFilePicker) return toast(t("xl_nofs"));
+  const h = await xlHandleGet();
+  if (h && await h.queryPermission({ mode: "readwrite" }) === "prompt" && await h.requestPermission({ mode: "readwrite" }) === "granted") return xlLoad(false);
+  const [nh] = await showOpenFilePicker({ types: [{ description: "Excel", accept: { "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [".xlsx"] } }] });
+  await nh.requestPermission({ mode: "readwrite" }); // permiso de escritura para guardar los cambios en el archivo
+  await idb("readwrite", s => s.put(nh, "xlh"));
+  xlHandle = nh;
+  localStorage.setItem("bmr_src", "excel");
+  await xlLoad(false);
+  toast(t("xl_linked") + nh.name);
+}
+// Escribe una celda directamente en el .xlsx vinculado (OneDrive lo sube al Excel en línea).
+let xlFileQ = Promise.resolve(); // las escrituras van en cola: cada una relee el archivo antes de modificarlo
+function xlFileSave(item, k, val) {
+  const run = async () => {
+    const h = await xlHandleGet();
+    if (await h.queryPermission({ mode: "readwrite" }) !== "granted") throw new Error(t("xl_ro"));
+    const z = await JSZip.loadAsync(await h.getFile());
+    const rels = await z.file("xl/_rels/workbook.xml.rels").async("string");
+    const wb = await z.file("xl/workbook.xml").async("string");
+    const rid = (wb.match(/<sheet\b[^>]*\br:id="([^"]+)"/) || [])[1];
+    const target = (rels.match(new RegExp(`<Relationship\\b[^>]*\\bId="${rid}"[^>]*>`)) || [""])[0].match(/Target="([^"]+)"/);
+    const path = "xl/" + target[1].replace(/^\/?(xl\/)?/, "");
+    let xml = await z.file(path).async("string");
+    const col = state.colIds[k], ref = col + item.row;
+    const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const mk = st => val ? `<c r="${ref}"${st}t="inlineStr"><is><t xml:space="preserve">${esc(val)}</t></is></c>` : `<c r="${ref}"${st.trimEnd()}/>`;
+    const cell = new RegExp(`<c r="${ref}"([^>]*?)(/>|>[\\s\\S]*?</c>)`);
+    const m = xml.match(cell);
+    if (m) {
+      const sm = m[1].match(/\ss="\d+"/);
+      xml = xml.replace(cell, () => mk((sm ? sm[0] : "") + " "));
+    } else { // la celda no existe en la fila: se inserta en su posición
+      const row = xml.match(new RegExp(`(<row r="${item.row}"[^>]*>)([\\s\\S]*?)</row>`));
+      if (!row) throw new Error("No se encontró la fila " + item.row + " en el archivo.");
+      const after = [...row[2].matchAll(/<c r="([A-Z]+)\d+"/g)].find(x => xlColIdx(x[1]) > xlColIdx(col));
+      const at = after ? row[2].indexOf(after[0]) : row[2].length;
+      xml = xml.replace(row[0], row[1] + row[2].slice(0, at) + mk(" ") + row[2].slice(at) + "</row>");
+    }
+    z.file(path, xml);
+    z.file("xl/workbook.xml", /<calcPr\b[^>]*fullCalcOnLoad/.test(wb) ? wb
+      : /<calcPr\b/.test(wb) ? wb.replace(/<calcPr\b/, '<calcPr fullCalcOnLoad="1"') : wb.replace("</workbook>", '<calcPr fullCalcOnLoad="1"/></workbook>'));
+    const blob = await z.generateAsync({ type: "blob", compression: "DEFLATE", mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+    const w = await h.createWritable();
+    await w.write(blob); await w.close();
+  };
+  return (xlFileQ = xlFileQ.catch(() => {}).then(run));
+}
+async function xlLoad(silent) {
+  let items = [], name = "", colIds = {};
+  const h = xlLive() ? null : await xlHandleGet();
+  if (xlLive()) {
+    try { ({ items, name, colIds } = await xlFetch()); }
+    catch (e) { showMsg(t("e_read_xl") + e.message); if (!state.items.length) showConfig(); return; }
+  } else if (h) {
+    try {
+      if (await h.queryPermission({ mode: "read" }) !== "granted") { if (!silent) showMsg(t("xl_perm")); return; }
+      const f = await h.getFile();
+      items = xlItems(await xlRead(f));
+      name = f.name.replace(/\.xlsx$/i, "");
+      Object.entries(xlItems.cols).forEach(([k, i]) => { if (i >= 0) colIds[k] = xlColLetter(i); });
+    } catch (e) { if (!silent) showMsg(t("e_read_xl") + e.message); return; }
+  } else {
+    try { items = JSON.parse(localStorage.getItem("bmr_xl_data") || "[]"); } catch (e) { items = []; }
+    name = localStorage.getItem("bmr_xl_name") || "Excel BMR";
+    ["status", "mes", "person", ...FIELDS.map(f => f.key)].forEach(k => colIds[k] = "local");
+    if (!items.length && !silent) { showConfig(); showMsg(t("xl_noimp")); return; }
+  }
+  const sig = JSON.stringify([name, items]);
+  if (silent && sig === state.sig) { setStatus("nochg"); return; }
+  state = { boardName: name, groups: [...new Set(items.map(i => i.gid))].map(g => ({ id: g, title: g })), items, colIds, sig };
+  showMsg(items.length ? "" : t("xl_noimp"));
+  $("board-name").textContent = name;
+  buildMonthFilter();
+  render();
+  setStatus("upd");
+}
+function syncSrcFields() {
+  const xl = $("c-src").value === "excel";
+  $("xl-box").classList.toggle("hide", !xl);
+  $("mo-box").classList.toggle("hide", xl);
+}
+function saveXlCfg() {
+  localStorage.setItem("bmr_src", $("c-src").value);
+  localStorage.setItem("bmr_xl_url", $("c-xl-url").value.trim());
+  localStorage.setItem("bmr_xl_client", $("c-xl-client").value.trim());
+  localStorage.setItem("bmr_xl_tenant", $("c-xl-tenant").value.trim());
+  xlTarget = null;
+}
+
+// ── Reporte en Excel por gerente ─────────────────────────────────────────────
+// Se genera aquí con los datos que el dashboard tiene en ese momento (Excel o Monday).
+// Es solo un reporte: no se carga de vuelta. La hoja "Resumen por gerente" usa fórmulas.
+const xlEsc = s => String(s ?? "").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const xlS = (ref, v, s) => `<c r="${ref}" t="inlineStr"${s ? ` s="${s}"` : ""}><is><t xml:space="preserve">${xlEsc(v)}</t></is></c>`;
+const xlN = (ref, v, f, s) => `<c r="${ref}"${s ? ` s="${s}"` : ""}>${f ? `<f>${xlEsc(f)}</f>` : ""}<v>${v}</v></c>`;
+const xlSheet = (cols, rows, extra) => `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${cols.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("")}</cols><sheetData>${rows.map((r, i) => `<row r="${i + 1}">${r}</row>`).join("")}</sheetData>${extra || ""}</worksheet>`;
+
+async function buildXlsx(items) {
+  const L = "ABCDEFGHIJ", FK = FIELDS.map(f => f.key), LAST = 1000;
+  const grp = i => cleanGroup((state.groups.find(g => g.id === i.gid) || {}).title || i.gid || "");
+  const rows = [...items].sort((a, b) => (a.mes && MESES.indexOf(a.mes) < 0 ? 99 : MESES.indexOf(a.mes)) - (b.mes && MESES.indexOf(b.mes) < 0 ? 99 : MESES.indexOf(b.mes)) || grp(a).localeCompare(grp(b)));
+  // Hoja 1: Datos (una fila por área y mes)
+  const head = ["Grupo", "Área", "Gerente", "Status", "Mes", ...FIELDS.map(f => f.title), "Campos completos (de 4)"];
+  const data = [head.map((h, c) => xlS(L[c] + 1, h, 1)).join("")];
+  const full = [];
+  const SG = "(Sin gerente)";
+  rows.forEach((i, n) => {
+    const mgr = (i.person || "").trim() || SG;
+    const r = n + 2, v = [grp(i), i.name, mgr, i.status, i.mes, ...FK.map(k => i[k])];
+    const cnt = FK.filter(k => (i[k] || "").trim()).length;
+    full.push({ g: mgr, mes: i.mes || "", st: i.status, cnt });
+    data.push(v.map((x, c) => (x || "").toString().trim() ? xlS(L[c] + r, x, 2) : "").join("") + xlN("J" + r, cnt, `COUNTA(F${r}:I${r})`, 2));
+  });
+  // Hoja 2: Resumen por gerente y mes (fórmulas sobre la hoja Datos)
+  const keys = [...new Set(full.map(f => f.g + "\u0001" + f.mes))].map(k => k.split("\u0001"))
+    .sort((a, b) => (a[0] === SG) - (b[0] === SG) || a[0].localeCompare(b[0]) || MESES.indexOf(a[1]) - MESES.indexOf(b[1]));
+  const sh = ["Gerente", "Mes", "Áreas", "Done", "Working on it", "Stuck", "Campos completos", "% de campos completos"];
+  const res = [sh.map((h, c) => xlS(L[c] + 1, h, 1)).join("")];
+  const R = (c) => `Datos!$${c}$2:$${c}$${LAST}`;
+  keys.forEach(([g, m], n) => {
+    const r = n + 2, set = full.filter(f => f.g === g && f.mes === m);
+    const base = `${R("C")},$A${r},${R("E")},$B${r}`;
+    const c = s => set.filter(f => f.st === s).length, tot = set.reduce((a, f) => a + f.cnt, 0);
+    res.push(xlS("A" + r, g) + xlS("B" + r, m) +
+      xlN("C" + r, set.length, `COUNTIFS(${base})`) +
+      xlN("D" + r, c("Done"), `COUNTIFS(${base},${R("D")},"Done")`) +
+      xlN("E" + r, c("Working on it"), `COUNTIFS(${base},${R("D")},"Working on it")`) +
+      xlN("F" + r, c("Stuck"), `COUNTIFS(${base},${R("D")},"Stuck")`) +
+      xlN("G" + r, tot, `SUMIFS(${R("J")},${base})`) +
+      xlN("H" + r, set.length ? tot / (set.length * 4) : 0, `IFERROR(G${r}/(C${r}*4),0)`, 3));
+  });
+  const z = new JSZip();
+  z.file("[Content_Types].xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`);
+  z.file("_rels/.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`);
+  z.file("xl/workbook.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Datos" sheetId="1" r:id="rId1"/><sheet name="Resumen por gerente" sheetId="2" r:id="rId2"/></sheets><calcPr fullCalcOnLoad="1"/></workbook>`);
+  z.file("xl/_rels/workbook.xml.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`);
+  z.file("xl/styles.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0B2A4A"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="9" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs></styleSheet>`);
+  z.file("xl/worksheets/sheet1.xml", xlSheet([20, 20, 26, 15, 13, 45, 45, 35, 35, 14], data, `<autoFilter ref="A1:J${data.length}"/>`));
+  z.file("xl/worksheets/sheet2.xml", xlSheet([28, 13, 10, 10, 15, 10, 18, 22], res));
+  return z.generateAsync({ type: "blob", mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+}
+async function exportXlsx() {
+  if (!state.items.length) return toast(t("xl_empty"));
+  try {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(await buildXlsx(state.items));
+    a.download = "BMR-control-" + new Date().toISOString().slice(0, 10) + ".xlsx";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  } catch (e) { showMsg(e.message); }
+}
+
 // ── Carga ────────────────────────────────────────────────────────────────────
 async function load(silent) {
+  if (src() === "excel") return xlLoad(silent);
   if (!token()) { showConfig(); return; }
   try {
     const data = await gql(`query($id:[ID!]){boards(ids:$id){name groups{id title}
@@ -517,6 +985,12 @@ const setStatus = k => { lastStatus = { k, h: hora() }; paintStatus(); };
 function showConfig() {
   ["v-edit", "v-slide", "v-meet"].forEach(i => $(i).classList.add("hide"));
   $("cfg").classList.remove("hide");
+  $("c-src").value = src();
+  $("c-xl-url").value = xlUrl();
+  $("c-xl-client").value = xlCfg("client");
+  $("c-xl-tenant").value = xlCfg("tenant");
+  $("xl-redir").textContent = "Redirect URL: " + xlRedirect();
+  syncSrcFields();
   $("c-board").value = boardId();
   $("c-meet").value = localStorage.getItem("bmr_meet") || "";
   $("c-lt").value = localStorage.getItem("bmr_lt") || "";
@@ -558,28 +1032,33 @@ function render() {
 const MEET_DEFAULT = "18441411063";
 const meetId = () => (localStorage.getItem("bmr_meet") || "").trim() || MEET_DEFAULT;
 const meet = { name: "", cols: {}, labels: [], items: [], sig: "", loaded: false, hist: {}, histLoaded: false, histErr: false };
-let meetView = "kanban"; // "kanban" | "exec"
+let meetView = "kanban"; // "kanban" | "exec" | "agenda" | "cal"
 let meetPendFilter = "all"; // "all" | "over" | "soon" | "stuck" | "noOwner"
 let meetHistDate = "current"; // "current" | "YYYY-MM-DD"
 
 async function meetLoad(silent) {
-  if (!token()) { showConfig(); return; }
+  if (!token()) { if (src() === "excel") { if (!silent) showMsg(t("mu_nomeet")); return; } showConfig(); return; }
   try {
     const data = await gql(`query($id:[ID!]){boards(ids:$id){name
       columns{id title type settings_str}
-      items_page(limit:500){items{id name updated_at column_values{id text type value column{id title type}}}}}}`, { id: [meetId()] });
+      items_page(limit:500){items{id name created_at creator{name} updated_at column_values{id text type value column{id title type}}}}}}`, { id: [meetId()] });
     const b = data.boards && data.boards[0];
     if (!b) throw new Error(t("m_noboard"));
     
     // Mapeo inteligente y flexible de columnas agregadas en Monday
-    const cols = { extras: [] };
+    const cols = { extras: [], types: {} };
     const norm = s => (s || "").trim().toLowerCase();
     
     b.columns.forEach(c => {
       const tit = norm(c.title);
       const typ = c.type;
       
-      if (typ === "status" && !cols.status && !/tipo|categor/i.test(tit)) {
+      cols.types[c.id] = typ;
+      if ((typ === "dropdown" || typ === "status") && /responsable|owner|asignad/i.test(tit) && !cols.resp) {
+        cols.resp = c.id;
+      } else if ((typ === "dropdown" || typ === "status") && /critic|prioridad|priority|severidad/i.test(tit) && !cols.crit) {
+        cols.crit = c.id;
+      } else if (typ === "status" && !cols.status && !/tipo|categor/i.test(tit)) {
         cols.status = c.id;
       } else if ((typ === "dropdown" || typ === "status") && /tipo|categor[ií]a|type|clasificaci/i.test(tit) && !cols.tipo) {
         cols.tipo = c.id;
@@ -630,7 +1109,11 @@ async function meetLoad(silent) {
         status: g(cols.status),
         date: g(cols.date),
         meet_date: g(cols.meet_date),
-        person: g(cols.person),
+        person: g(cols.resp) || g(cols.person),
+        resp: g(cols.resp),
+        crit: g(cols.crit),
+        created: it.created_at || "",
+        creator: (it.creator && it.creator.name) || "",
         notes: g(cols.notes),
         summary: g(cols.summary),
         pendientes: g(cols.pendientes),
@@ -641,7 +1124,12 @@ async function meetLoad(silent) {
 
     const sig = JSON.stringify([b.name, items]);
     if (silent && sig === meet.sig) return;
-    Object.assign(meet, { name: b.name, cols, labels, items, sig, loaded: true });
+    const colLabels = id => {
+      const c = id && b.columns.find(x => x.id === id);
+      if (!c) return [];
+      try { const s = JSON.parse(c.settings_str || "{}").labels; return (Array.isArray(s) ? s.map(x => x && x.name) : Object.values(s || {})).filter(Boolean); } catch (e) { return []; }
+    };
+    Object.assign(meet, { name: b.name, cols, labels, items, sig, loaded: true, respLabels: colLabels(cols.resp), critLabels: colLabels(cols.crit) });
     if (view === "meet") showMsg("");
     renderMeet();
     if (!silent || !meet.histLoaded) meetHistLoad();
@@ -650,11 +1138,20 @@ async function meetLoad(silent) {
   }
 }
 
+// Estados que se piden para la reunión. Si el tablero ya tiene una etiqueta equivalente (Working on it, Stuck, Done) se usa esa;
+// si no, se agrega la etiqueta y Monday la crea al guardar el primer elemento que la use.
+const CANON = {
+  pend: ["Pendiente", s => /pendiente|working|en proceso|en curso/i.test(s || "")],
+  block: ["Con bloqueante", s => isStuck(s)],
+  done: ["Realizado", s => isDone(s)]
+};
 function meetLabels() {
-  const l = meet.labels.length ? meet.labels : [...new Set(meet.items.map(i => i.status).filter(Boolean))];
-  return l.length ? l : ["Working on it", "Stuck", "Done"];
+  const l = meet.labels.length ? meet.labels.slice() : [...new Set(meet.items.map(i => i.status).filter(Boolean))];
+  Object.keys(CANON).forEach(k => { if (!l.some(CANON[k][1])) l.push(CANON[k][0]); });
+  return l;
 }
-const isDone = s => /^(done|hecho|listo|completad|resolved|cerrad)/i.test(s || "");
+const canonLabel = k => meetLabels().find(CANON[k][1]) || CANON[k][0];
+const isDone = s => /^(done|hecho|listo|completad|resolved|cerrad|realizad)/i.test(s || "");
 
 // ── Análisis ejecutivo y alertas para la próxima reunión ─────────────────────
 const todayMid = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
@@ -663,7 +1160,7 @@ function meetDays(i) {
   return m ? Math.round((new Date(+m[1], +m[2] - 1, +m[3]) - todayMid()) / 864e5) : null;
 }
 const byDate = (a, b) => { const x = meetDays(a), y = meetDays(b); return (x === null) - (y === null) || (x || 0) - (y || 0); };
-const isStuck = s => /stuck|bloquead|atascad/i.test(s || "");
+const isStuck = s => /stuck|bloquea|atascad/i.test(s || "");
 function meetAnalysis() {
   const open = meet.items.filter(i => !isDone(i.status));
   const old = Date.now() - 14 * 864e5;
@@ -765,7 +1262,7 @@ function meetExecSummaryText() {
 }
 
 function meetSummary() {
-  return meetExecSummaryText();
+  return meetView === "agenda" ? agendaText() : meetExecSummaryText();
 }
 
 function renderExecView() {
@@ -815,7 +1312,7 @@ function renderExecView() {
     <div class="mexec-sec">
       <h3>
         <span>📝 ${t("m_exec_discussed")}</span>
-        <i>${itemsToDiscuss.length} ${t("areas").toLowerCase()}</i>
+        <i>${itemsToDiscuss.length} ${t("m_topics")}</i>
       </h3>
       ${itemsToDiscuss.length ? `<div class="mexec-grid">
         ${itemsToDiscuss.map(i => {
@@ -827,7 +1324,7 @@ function renderExecView() {
           return `<div class="mexec-card ${stCls}" data-mid="${esc(i.id)}">
             <div class="mexec-card-h">
               <b>${esc(i.name)}</b>
-              <span class="mpend-status ${st.replace(/\s+/g,'')}">${esc(st)}</span>
+              <span class="mpend-status ${st.replace(/\s+/g,'')}">${esc(stDisp(i.status))}</span>
             </div>
             <div class="mexec-card-meta">
               ${i.person ? `👤 ${esc(i.person)} · ` : ""}${i.date ? `📅 ${esc(i.date.slice(0,10))} ` : ""}${when}
@@ -873,7 +1370,7 @@ function renderExecView() {
             const noteText = [i.pendientes, i.notes, i.summary].filter(Boolean).join(" · ") || "—";
             return `<tr>
               <td><b>${esc(i.name)}</b>${i.tipo ? `<br><span class="mtag">${esc(i.tipo)}</span>` : ""}</td>
-              <td><span class="mpend-status ${st.replace(/\s+/g,'')}">${esc(st)}</span></td>
+              <td><span class="mpend-status ${st.replace(/\s+/g,'')}">${esc(stDisp(i.status))}</span></td>
               <td>${esc(i.person || "—")}</td>
               <td>${dueBadge}</td>
               <td style="color:var(--tx);font-size:12px;max-width:320px">${esc(noteText)}</td>
@@ -933,7 +1430,10 @@ function renderMeet() {
   $("m-alerts").classList.toggle("hide", !isKanban);
   $("m-prev").classList.toggle("hide", !isKanban);
   $("m-hide-wrap").classList.toggle("hide", !isKanban);
-  $("m-exec-wrap").classList.toggle("hide", isKanban);
+  $("m-exec-wrap").classList.toggle("hide", meetView !== "exec");
+  $("m-ag-wrap").classList.toggle("hide", meetView !== "agenda");
+  $("m-cal-wrap").classList.toggle("hide", meetView !== "cal");
+  fillNewForm();
 
   if (isKanban) {
     renderPrev();
@@ -945,24 +1445,83 @@ function renderMeet() {
       </div>`;
     $("m-board").innerHTML =
       (sinEstado.length ? colHtml(t("m_none"), sinEstado, "") : "") +
-      cols.map(l => colHtml(l, meet.items.filter(i => i.status === l), l)).join("");
-  } else {
+      cols.map(l => colHtml(stDisp(l), meet.items.filter(i => i.status === l), l)).join("");
+  } else if (meetView === "exec") {
     renderExecView();
+  } else if (meetView === "agenda") {
+    renderAgenda();
+  } else {
+    renderCal();
   }
+}
+
+// ── Etiquetas: estado, criticidad, responsable, fecha de creación ────────────
+const stDisp = s => isDone(s) ? t("st_done") : isStuck(s) ? t("st_block") : /^(pendiente|working|en proceso|en curso)/i.test(s || "") ? t("st_pend") : (s || t("m_none"));
+const critLevel = s => /alta|high|cr[ií]tic|urgent/i.test(s || "") ? 0 : /media|medium|med/i.test(s || "") ? 1 : /baja|low/i.test(s || "") ? 2 : -1;
+const critDisp = s => { const l = critLevel(s); return l === 0 ? t("crit_high") : l === 1 ? t("crit_med") : l === 2 ? t("crit_low") : (s || ""); };
+const CRIT_DEFAULT = ["Alta", "Media", "Baja"];
+const critOptions = () => (meet.critLabels && meet.critLabels.length ? meet.critLabels : CRIT_DEFAULT);
+const ALL_LABEL = "Todos"; // valor que se guarda en Monday cuando el tema es para todos los managers
+const fmtDay = iso => { const d = iso && new Date(iso); return d && !isNaN(d) ? d.toLocaleDateString(LANG === "en" ? "en-US" : "es-CO", { day: "2-digit", month: "short", year: "numeric" }) : ""; };
+function respOptions() {
+  const set = new Set(meet.respLabels || []);
+  meet.items.forEach(i => { if (i.resp) set.add(i.resp); });
+  set.delete(ALL_LABEL);
+  return [ALL_LABEL, ...[...set].sort((a, b) => a.localeCompare(b))];
+}
+const respDisp = r => r === ALL_LABEL ? t("m_resp_all") : r;
+function askNewResp() {
+  const n = (prompt(t("m_resp_new_p")) || "").trim().slice(0, 60);
+  if (n) (meet.respLabels = meet.respLabels || []).push(n);
+  return n;
+}
+function optsHtml(list, cur, blank, disp) {
+  const l = list.slice();
+  if (cur && !l.includes(cur)) l.push(cur);
+  return `<option value="">${esc(blank)}</option>` + l.map(v => `<option value="${esc(v)}" ${v === cur ? "selected" : ""}>${esc(disp ? disp(v) : v)}</option>`).join("");
+}
+function respSelect(cur, attrs) {
+  return `<select ${attrs}>${optsHtml(respOptions(), cur, t("m_resp_ph"), respDisp)}<option value="__new">${esc(t("m_resp_new"))}</option></select>`;
+}
+function critSelect(cur, attrs) {
+  return `<select ${attrs}>${optsHtml(critOptions(), cur, t("m_crit_ph"), critDisp)}</select>`;
+}
+// Etiquetas de solo lectura (responsable · criticidad · creado) para tablas y tarjetas
+function chipsHtml(i) {
+  const c = critLevel(i.crit);
+  return (i.resp ? `<span class="mchip resp">👤 ${esc(respDisp(i.resp))}</span>` : "") +
+    (i.crit ? `<span class="mchip c${c < 0 ? "r" : c}">${esc(critDisp(i.crit))}</span>` : "") +
+    (i.created ? `<span class="mchip cr">${esc(t("m_created"))} ${esc(fmtDay(i.created))}</span>` : "");
+}
+// Formulario para agregar un tema (todos los managers pueden hacerlo; Monday registra quién lo creó)
+function fillNewForm() {
+  const st = $("m-new-st"), rs = $("m-new-resp"), cr = $("m-new-crit");
+  const stV = st.value, rsV = rs.value, crV = cr.value;
+  st.innerHTML = [["pend", ""], ["block", ""], ["done", ""]].map(k => { const v = canonLabel(k[0]); return `<option value="${esc(v)}">${esc(stDisp(v))}</option>`; }).join("");
+  st.value = [...st.options].some(o => o.value === stV) ? stV : canonLabel("pend");
+  rs.classList.toggle("hide", !meet.cols.resp);
+  cr.classList.toggle("hide", !meet.cols.crit);
+  st.classList.toggle("hide", !meet.cols.status);
+  rs.innerHTML = optsHtml(respOptions(), "", t("m_resp_ph"), respDisp) + `<option value="__new">${esc(t("m_resp_new"))}</option>`;
+  cr.innerHTML = optsHtml(critOptions(), "", t("m_crit_ph"), critDisp);
+  if ([...rs.options].some(o => o.value === rsV)) rs.value = rsV;
+  if ([...cr.options].some(o => o.value === crV)) cr.value = crV;
 }
 
 function meetCard(i) {
   const dd = isDone(i.status) ? null : meetDays(i);
   const cls = dd === null ? "" : dd < 0 ? " over" : dd <= 7 ? " soon" : "";
   const tipo = i.tipo ? `<span class="mtag">${esc(i.tipo)}</span>` : "";
-  const meta = [i.person, i.date].filter(Boolean).map(esc).join(" · ");
+  const meta = [meet.cols.resp ? "" : i.person, i.date].filter(Boolean).map(esc).join(" · ");
   
   const extrasHtml = (i.extras || []).map(ex => `<div class="mfield-lbl"><label>${esc(ex.title)}</label></div><textarea data-mk="extra_${esc(ex.id)}" rows="2">${esc(ex.val)}</textarea>`).join("");
 
   return `<div class="mcard${cls}" data-mid="${esc(i.id)}">
     <div class="mname">${esc(i.name)}</div>
+    <div class="mmeta">${chipsHtml(i)}</div>
     ${meta || tipo ? `<div class="mmeta">${tipo}${meta}</div>` : ""}
-    <select data-mk="status" title="${t("m_state")}">${[""].concat(meetLabels()).map(l => `<option value="${esc(l)}" ${l === i.status ? "selected" : ""}>${esc(l || t("m_none"))}</option>`).join("")}</select>
+    ${meet.cols.resp || meet.cols.crit ? `<div class="mrow2">${meet.cols.resp ? respSelect(i.resp, `data-mk="resp" title="${esc(t("m_resp_lbl"))}"`) : ""}${meet.cols.crit ? critSelect(i.crit, `data-mk="crit" title="${esc(t("m_crit_lbl"))}"`) : ""}</div>` : ""}
+    <select data-mk="status" title="${t("m_state")}">${[""].concat(meetLabels()).map(l => `<option value="${esc(l)}" ${l === i.status ? "selected" : ""}>${esc(l ? stDisp(l) : t("m_none"))}</option>`).join("")}</select>
     
     <div class="mfield-lbl"><label>${t("m_comment_lbl")}</label></div>
     <textarea data-mk="notes" rows="2" placeholder="${t("m_comment_ph")}">${esc(i.notes)}</textarea>
@@ -994,7 +1553,7 @@ async function meetSave(cardEl, k, val) {
   if (ind) { ind.className = "saved wip"; ind.textContent = t("saving"); }
   pending++;
   try {
-    await gql(`mutation($b:ID!,$i:ID!,$c:String!,$v:String!){change_simple_column_value(board_id:$b,item_id:$i,column_id:$c,value:$v){id}}`,
+    await gql(`mutation($b:ID!,$i:ID!,$c:String!,$v:String!){change_simple_column_value(board_id:$b,item_id:$i,column_id:$c,value:$v,create_labels_if_missing:true){id}}`,
       { b: meetId(), i: item.id, c: colId, v: val });
     if (k.startsWith("extra_")) {
       const ex = (item.extras || []).find(e => e.id === colId);
@@ -1005,7 +1564,8 @@ async function meetSave(cardEl, k, val) {
     item.upd = new Date().toISOString();
     meet.sig = JSON.stringify([meet.name, meet.items]);
     if (ind) { ind.className = "saved ok"; ind.textContent = t("saved"); }
-    if (k === "status") setTimeout(renderMeet, 400);
+    if (k === "resp") item.person = val || item.person;
+    if (k === "status" || k === "resp" || k === "crit") setTimeout(renderMeet, 400);
   } catch (e) {
     if (ind) { ind.className = "saved err"; ind.textContent = t("err"); ind.title = e.message; }
     showMsg(t("e_save") + e.message);
@@ -1013,7 +1573,10 @@ async function meetSave(cardEl, k, val) {
 }
 document.addEventListener("change", ev => {
   const el = ev.target, k = el.dataset && el.dataset.mk, c = el.closest && el.closest("[data-mid]");
-  if (k && c) meetSave(c, k, el.value.trim());
+  if (!k || !c) return;
+  let v = el.value.trim();
+  if (v === "__new") { v = askNewResp(); if (!v) { renderMeet(); return; } }
+  meetSave(c, k, v);
 });
 
 // Historial: cada "Cerrar reunión" deja en Monday una nota "[BMR-REU fecha] ..." en cada pendiente abierto.
@@ -1122,7 +1685,7 @@ function meetIcs() {
 }
 
 // Columnas que el panel necesita; si faltan se pueden crear desde el dashboard (con confirmación)
-const missingCols = () => [["date", "date", "m_col_date"], ["notes", "long_text", "m_col_notes"]].filter(c => !meet.cols[c[0]]);
+const missingCols = () => [["date", "date", "m_col_date"], ["notes", "long_text", "m_col_notes"], ["resp", "dropdown", "m_col_resp"], ["crit", "dropdown", "m_col_crit"]].filter(c => !meet.cols[c[0]]);
 async function meetSetup() {
   const miss = missingCols();
   if (!miss.length || !confirm(t("m_setup_c").replace("{c}", miss.map(c => t(c[2])).join(", ")))) return;
@@ -1137,21 +1700,187 @@ async function meetSetup() {
 }
 document.addEventListener("click", ev => { if (ev.target && ev.target.id === "m-setup") meetSetup(); });
 
+// Valor de una columna de etiquetas al crear un elemento: status usa {label}, dropdown usa {labels:[…]}
+const labelVal = (colId, v) => meet.cols.types[colId] === "status" ? { label: v } : { labels: [v] };
 async function meetAdd() {
   const name = $("m-new").value.trim();
   if (!name) return;
+  let resp = $("m-new-resp").value;
+  if (resp === "__new") { resp = askNewResp(); if (!resp) return; }
+  const crit = $("m-new-crit").value, st = $("m-new-st").value;
+  const cv = {};
+  if (meet.cols.status && st) cv[meet.cols.status] = { label: st };
+  if (meet.cols.resp && resp) cv[meet.cols.resp] = labelVal(meet.cols.resp, resp);
+  if (meet.cols.crit && crit) cv[meet.cols.crit] = labelVal(meet.cols.crit, crit);
   const btn = $("m-add"); btn.disabled = true;
   try {
-    const d = await gql(`mutation($b:ID!,$n:String!){create_item(board_id:$b,item_name:$n){id}}`, { b: meetId(), n: name });
-    $("m-new").value = "";
+    const d = await gql(`mutation($b:ID!,$n:String!,$c:JSON){create_item(board_id:$b,item_name:$n,column_values:$c,create_labels_if_missing:true){id}}`,
+      { b: meetId(), n: name, c: JSON.stringify(cv) });
+    $("m-new").value = ""; $("m-new-resp").value = ""; $("m-new-crit").value = "";
     await meetLoad(false);
     if (d && d.create_item) toast(t("saved"));
   } catch (e) { showMsg(t("e_save") + e.message); }
   finally { btn.disabled = false; }
 }
 
+// ── Festivos Colombia y México ───────────────────────────────────────────────
+// Colombia: Ley Emiliani (varios festivos pasan al lunes siguiente). México: Art. 74 LFT.
+const pad2 = n => String(n).padStart(2, "0");
+const ymd = d => d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+function easter(y) { // algoritmo de Meeus/Jones/Butcher
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3),
+    h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451),
+    mo = Math.floor((h + l - 7 * m + 114) / 31), da = ((h + l - 7 * m + 114) % 31) + 1;
+  return new Date(y, mo - 1, da);
+}
+const toMonday = d => d.getDay() === 1 ? d : addDays(d, (8 - d.getDay()) % 7);
+const nthMonday = (y, m, n) => new Date(y, m, 1 + (8 - new Date(y, m, 1).getDay()) % 7 + 7 * (n - 1));
+const HOL_CACHE = {};
+function holidays(y) {
+  if (HOL_CACHE[y]) return HOL_CACHE[y];
+  const co = {}, mx = {}, put = (o, d, es, en) => { o[ymd(d)] = [es, en]; };
+  const E = easter(y);
+  [[1, 1, "Año Nuevo", "New Year's Day"], [5, 1, "Día del Trabajo", "Labour Day"], [7, 20, "Día de la Independencia", "Independence Day"],
+   [8, 7, "Batalla de Boyacá", "Battle of Boyacá"], [12, 8, "Inmaculada Concepción", "Immaculate Conception"], [12, 25, "Navidad", "Christmas"]]
+    .forEach(h => put(co, new Date(y, h[0] - 1, h[1]), h[2], h[3]));
+  [[1, 6, "Reyes Magos", "Epiphany"], [3, 19, "San José", "St. Joseph's Day"], [6, 29, "San Pedro y San Pablo", "Sts. Peter and Paul"],
+   [8, 15, "Asunción de la Virgen", "Assumption"], [10, 12, "Día de la Raza", "Columbus Day"], [11, 1, "Todos los Santos", "All Saints"],
+   [11, 11, "Independencia de Cartagena", "Cartagena Independence"]]
+    .forEach(h => put(co, toMonday(new Date(y, h[0] - 1, h[1])), h[2], h[3]));
+  put(co, addDays(E, -3), "Jueves Santo", "Holy Thursday");
+  put(co, addDays(E, -2), "Viernes Santo", "Good Friday");
+  put(co, toMonday(addDays(E, 39)), "Ascensión del Señor", "Ascension");
+  put(co, toMonday(addDays(E, 60)), "Corpus Christi", "Corpus Christi");
+  put(co, toMonday(addDays(E, 68)), "Sagrado Corazón", "Sacred Heart");
+  put(mx, new Date(y, 0, 1), "Año Nuevo", "New Year's Day");
+  put(mx, nthMonday(y, 1, 1), "Día de la Constitución", "Constitution Day");
+  put(mx, nthMonday(y, 2, 3), "Natalicio de Benito Juárez", "Benito Juárez's Birthday");
+  put(mx, new Date(y, 4, 1), "Día del Trabajo", "Labour Day");
+  put(mx, new Date(y, 8, 16), "Día de la Independencia", "Independence Day");
+  if (y >= 2024 && (y - 2024) % 6 === 0) put(mx, new Date(y, 9, 1), "Transmisión del Poder Ejecutivo", "Federal Executive transition");
+  put(mx, nthMonday(y, 10, 3), "Revolución Mexicana", "Revolution Day");
+  put(mx, new Date(y, 11, 25), "Navidad", "Christmas");
+  put(mx, addDays(E, -3), "Jueves Santo (tradicional)", "Holy Thursday (traditional)");
+  put(mx, addDays(E, -2), "Viernes Santo (tradicional)", "Good Friday (traditional)");
+  return (HOL_CACHE[y] = { co, mx });
+}
+const holOn = d => { const h = holidays(d.getFullYear()), k = ymd(d); return { co: h.co[k] || null, mx: h.mx[k] || null }; };
+const hn = h => h[LANG === "en" ? 1 : 0];
+function nextMeeting() { let d = todayMid(); while (d.getDay() !== MEET_DAY) d = addDays(d, 1); return d; }
+const fmtLong = d => d.toLocaleDateString(LANG === "en" ? "en-US" : "es-CO", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+
+// ── Agenda de la próxima reunión: bloqueantes y pendientes ───────────────────
+function agendaSets() {
+  const open = meet.items.filter(i => !isDone(i.status));
+  const rank = i => { const c = critLevel(i.crit); return c < 0 ? 3 : c; };
+  const cmp = (a, b) => rank(a) - rank(b) || byDate(a, b);
+  return { block: open.filter(i => isStuck(i.status)).sort(cmp), pend: open.filter(i => !isStuck(i.status)).sort(cmp), done: meet.items.length - open.length };
+}
+function dueBadgeHtml(i) {
+  const d = meetDays(i);
+  if (d === null) return "";
+  const x = esc(i.date.slice(0, 10));
+  return d < 0 ? `<span class="mpend-badge red">${x} (${t("m_late").replace("{n}", -d)})</span>` : d <= 7 ? `<span class="mpend-badge amb">${x} (${t("m_in").replace("{n}", d)})</span>` : `<span class="mpend-badge grn">${x}</span>`;
+}
+function agendaRow(i) {
+  const note = [i.pendientes, i.notes, i.summary].filter(Boolean).join(" · ");
+  return `<div class="mag-row"><div><b>${esc(i.name)}</b><div>${chipsHtml(i)}</div>${note ? `<div class="mag-note">${esc(note)}</div>` : ""}</div><div>${dueBadgeHtml(i)}</div></div>`;
+}
+function holWarn(d) {
+  const h = holOn(d), c = [h.co && "Colombia (" + hn(h.co) + ")", h.mx && "México (" + hn(h.mx) + ")"].filter(Boolean);
+  return c.length ? t("m_ag_hol").replace("{c}", c.join(" / ")) : "";
+}
+function renderAgenda() {
+  const wrap = $("m-ag-wrap"), a = agendaSets(), nm = nextMeeting(), w = holWarn(nm);
+  const sec = (cls, title, list) => `<div class="mag-sec ${cls}"><h3><span>${title}</span><i>${list.length}</i></h3>${list.length ? list.map(agendaRow).join("") : `<p class="mempty">—</p>`}</div>`;
+  wrap.innerHTML = `
+    <div class="mexec-toolbar noprint"><b style="color:var(--navy)">${t("m_ag_title")}</b>
+      <div style="display:flex;gap:8px"><button id="m-ag-copy" class="sec">${t("m_ag_copy")}</button><button id="m-ag-print" class="sec">${t("m_ag_print")}</button></div></div>
+    <div class="mag-head"><b>${t("m_ag_next")}: ${esc(fmtLong(nm))}</b>${w ? `<div class="mag-warn" style="margin-top:8px">⚠ ${esc(w)}</div>` : ""}</div>
+    ${a.block.length || a.pend.length ? sec("red", "⛔ " + t("m_ag_block"), a.block) + sec("amb", "⏳ " + t("m_ag_pend"), a.pend) : `<p class="mok">${t("m_ag_none")}</p>`}
+    <p class="mhint">${t("m_ag_done")}: ${a.done}</p>`;
+  $("m-ag-copy").onclick = async () => toast(await copyText(agendaText()) ? t("m_ag_copied") : t("lum_manual"));
+  $("m-ag-print").onclick = () => window.print();
+}
+function agendaText() {
+  const a = agendaSets(), nm = nextMeeting(), w = holWarn(nm), sep = "═".repeat(50);
+  const line = i => `• ${i.name}` + [i.resp && respDisp(i.resp), i.crit && critDisp(i.crit), i.date && i.date.slice(0, 10)].filter(Boolean).map(x => ` | ${x}`).join("") +
+    (i.created ? ` | ${t("m_created")} ${fmtDay(i.created)}` : "") + ([i.pendientes, i.notes].filter(Boolean).join(" · ") ? `\n    ${[i.pendientes, i.notes].filter(Boolean).join(" · ")}` : "");
+  const out = [sep, `${t("m_ag_title").toUpperCase()} — ${meet.name}`, `${t("m_ag_next")}: ${fmtLong(nm)}`, ...(w ? ["⚠ " + w] : []), sep, "",
+    `⛔ ${t("m_ag_block").toUpperCase()} (${a.block.length}):`, ...(a.block.length ? a.block.map(line) : ["  —"]), "",
+    `⏳ ${t("m_ag_pend").toUpperCase()} (${a.pend.length}):`, ...(a.pend.length ? a.pend.map(line) : ["  —"]), "", sep];
+  return out.join("\n");
+}
+
+// ── Calendario con festivos (Colombia en rojo, México en morado) ─────────────
+const _now = new Date();
+let calY = _now.getFullYear(), calM = _now.getMonth();
+function renderCal() {
+  const wrap = $("m-cal-wrap");
+  const names = LANG === "en" ? MESES_EN : MESES;
+  const first = new Date(calY, calM, 1), start = addDays(first, -((first.getDay() + 6) % 7)); // semana inicia en lunes
+  const dueBy = {};
+  meet.items.filter(i => !isDone(i.status) && i.date).forEach(i => { const k = i.date.slice(0, 10); dueBy[k] = (dueBy[k] || 0) + 1; });
+  const todayK = ymd(todayMid()), list = [];
+  let cells = "";
+  for (let n = 0; n < 42; n++) {
+    const d = addDays(start, n), k = ymd(d), inM = d.getMonth() === calM, h = holOn(d);
+    if (n >= 35 && !inM) break;
+    if (inM && (h.co || h.mx)) list.push({ d, h });
+    const tags = (h.co ? `<span class="mcal-tag co">CO</span>` : "") + (h.mx ? `<span class="mcal-tag mx">MX</span>` : "") +
+      (d.getDay() === MEET_DAY ? `<span class="mcal-tag meet">${t("m_cal_meet")}</span>` : "") + (dueBy[k] ? `<span class="mcal-tag due">${dueBy[k]} ${t("m_cal_due")}</span>` : "");
+    const hnames = [h.co && hn(h.co), h.mx && hn(h.mx)].filter(Boolean).filter((v, x, arr) => arr.indexOf(v) === x).join(" / ");
+    cells += `<div class="mcal-d${inM ? "" : " out"}${d.getDay() === 0 || d.getDay() === 6 ? " we" : ""}${h.co ? " co" : ""}${h.mx ? " mx" : ""}${k === todayK ? " today" : ""}" data-date="${k}">
+      <span class="mcal-n">${d.getDate()}</span><div class="mcal-tags">${tags}</div>${hnames ? `<span class="mcal-hn">${esc(hnames)}</span>` : ""}</div>`;
+  }
+  wrap.innerHTML = `
+    <div class="mexec-toolbar noprint mcal-head">
+      <button class="sec" data-cal="-1">◀</button><b>${names[calM]} ${calY}</b><button class="sec" data-cal="1">▶</button><button class="sec" data-cal="0">${t("m_cal_today")}</button>
+      <div class="mcal-legend" style="margin-left:auto">
+        <span><i class="mcal-tag co">CO</i> ${t("m_cal_co")}</span><span><i class="mcal-tag mx">MX</i> ${t("m_cal_mx")}</span>
+        <span><i class="mcal-tag meet">${t("m_cal_meet")}</i></span><span><i class="mcal-tag due">n ${t("m_cal_due")}</i></span></div></div>
+    <div class="mcal-grid">${t("m_cal_dow").split(",").map(x => `<div class="mcal-dow">${x}</div>`).join("")}${cells}</div>
+    <div class="mag-sec"><h3><span>${t("m_cal_hols")}</span></h3>
+      ${list.length ? `<ul class="mcal-list">${list.map(x => `<li><b>${x.d.getDate()} ${names[calM].slice(0, 3)}</b>${x.h.co ? `<span class="mcal-tag co">CO</span> ${esc(hn(x.h.co))}` : ""}${x.h.mx ? `<span class="mcal-tag mx">MX</span> ${esc(hn(x.h.mx))}` : ""}</li>`).join("")}</ul>` : `<p class="mempty">${t("m_cal_nohol")}</p>`}
+      <p class="mhint">${t("m_cal_note")}</p></div>`;
+}
+document.addEventListener("click", ev => {
+  const b = ev.target.closest && ev.target.closest("button[data-cal]");
+  if (!b) return;
+  const n = +b.dataset.cal;
+  if (n === 0) { const d = new Date(); calY = d.getFullYear(); calM = d.getMonth(); }
+  else { const d = new Date(calY, calM + n, 1); calY = d.getFullYear(); calM = d.getMonth(); }
+  renderCal();
+});
+
+// Gerentes: chips con el avance de cada uno y marca de "completo" (los 4 campos llenos).
+let mgSel = null; // null = todos; "" = sin gerente; otro = persona
+const isFull = i => FIELDS.every(f => i[f.key].trim());
+function paintMgrs() {
+  const vis = visibles(), by = new Map();
+  vis.forEach(i => { const e = by.get(i.person) || { n: 0, ok: 0 }; e.n++; if (isFull(i)) e.ok++; by.set(i.person, e); });
+  if (mgSel !== null && !by.has(mgSel)) mgSel = null;
+  const chip = (key, label, e) => `<button class="mg ${mgSel === key ? "on" : ""} ${e.ok === e.n && e.n ? "full" : ""}" data-mg="${esc(key === null ? "*" : key)}"><b>${esc(label)}</b><span>${e.ok}/${e.n} ${t("mg_done")}</span></button>`;
+  const all = { n: vis.length, ok: vis.filter(isFull).length };
+  $("mgrs").innerHTML = by.size > 1 || mgSel !== null
+    ? chip(null, t("mg_all"), all) + [...by].sort((a, b) => (a[0] || "~").localeCompare(b[0] || "~")).map(([p, e]) => chip(p, p || t("mg_none"), e)).join("")
+    : "";
+}
+function paintCmp(cardEl, item) {
+  const c = cardEl.querySelector(".cmp");
+  if (c) c.classList.toggle("ok", isFull(item)), c.textContent = isFull(item) ? t("mg_full") : FIELDS.filter(f => item[f.key].trim()).length + "/" + FIELDS.length;
+}
+document.addEventListener("click", ev => {
+  const b = ev.target.closest && ev.target.closest("button[data-mg]");
+  if (!b) return;
+  mgSel = b.dataset.mg === "*" ? null : b.dataset.mg;
+  renderEdit();
+});
+
 function renderEdit() {
-  const vis = visibles();
+  paintMgrs();
+  const vis = visibles().filter(i => mgSel === null || i.person === mgSel);
   const cnt = s => vis.filter(i => i.status === s).length;
   const filled = vis.filter(i => FIELDS.every(f => i[f.key].trim())).length;
   $("kpis").innerHTML = [
@@ -1194,7 +1923,7 @@ function trRefresh() {
 function card(i) {
   const st = STATUSES.includes(i.status) ? i.status : "Working on it";
   return `<div class="card ${st === "Working on it" ? "" : st}" data-id="${esc(i.id)}">
-    <div class="card-h"><h3>${esc(i.name)}</h3><small>${esc(i.person)}</small><span class="saved"></span></div>
+    <div class="card-h"><h3>${esc(i.name)}</h3><small>${esc(i.person)}</small><span class="cmp ${isFull(i) ? "ok" : ""}">${isFull(i) ? t("mg_full") : FIELDS.filter(f => i[f.key].trim()).length + "/" + FIELDS.length}</span><span class="saved"></span></div>
     <div class="row">
       <select data-k="status">${STATUSES.map(s => `<option ${s === st ? "selected" : ""}>${s}</option>`).join("")}</select>
       <input class="txt" data-k="mes" list="meses" placeholder="${t("month")}" value="${esc(i.mes)}">
@@ -1342,19 +2071,25 @@ document.addEventListener("change", async ev => {
   const colId = state.colIds[k];
   const ind = cardEl.querySelector(".saved");
   if (!colId) { ind.className = "saved err"; ind.textContent = t("nocol"); return; }
+  const fileMode = src() === "excel" && !xlLive() && !!(await xlHandleGet());
   ind.className = "saved wip"; ind.textContent = t("saving"); pending++;
   try {
-    await gql(`mutation($b:ID!,$i:ID!,$c:String!,$v:String!){change_simple_column_value(board_id:$b,item_id:$i,column_id:$c,value:$v){id}}`,
+    if (src() === "excel") { if (xlLive()) await xlSave(item, k, val); else if (fileMode) await xlFileSave(item, k, val); }
+    else await gql(`mutation($b:ID!,$i:ID!,$c:String!,$v:String!){change_simple_column_value(board_id:$b,item_id:$i,column_id:$c,value:$v){id}}`,
       { b: boardId(), i: item.id, c: colId, v: val });
     item[k] = val;
+    if (src() === "excel" && !xlLive() && !fileMode) xlPersist();
     if (FIELDS.some(f => f.key === k)) { paintTranslations(); trRefresh(); }
     state.sig = JSON.stringify([state.boardName, state.items]);
-    ind.className = "saved ok"; ind.textContent = t("saved");
+    const localOnly = src() === "excel" && !xlLive() && !fileMode;
+    ind.className = localOnly ? "saved wip" : "saved ok"; ind.textContent = t(localOnly ? "saved_local" : "saved");
+    if (localOnly) showMsg(t("xl_local"));
     if (k === "status") cardEl.className = "card " + (val === "Working on it" ? "" : val);
+    paintCmp(cardEl, item); paintMgrs();
     if (k === "mes") buildMonthFilter();
   } catch (e) {
     ind.className = "saved err"; ind.textContent = t("err"); ind.title = e.message;
-    showMsg(t("e_save") + e.message);
+    showMsg(t(src() === "excel" ? "e_save_xl" : "e_save") + e.message);
   } finally { pending--; }
 });
 
@@ -1586,7 +2321,7 @@ function applyLang() {
   document.querySelectorAll("[data-i18n]").forEach(el => el.textContent = t(el.dataset.i18n));
   document.querySelectorAll("[data-i18n-ph]").forEach(el => el.placeholder = t(el.dataset.i18nPh));
   $("b-lang").textContent = LANG === "es" ? "EN" : "ES"; // muestra el idioma al que se cambia
-  if (state.boardName) $("board-name").textContent = t("board") + state.boardName;
+  if (state.boardName) $("board-name").textContent = (src() === "excel" ? "" : t("board")) + state.boardName;
   paintStatus();
   if (state.items.length) { buildMonthFilter(); render(); }
 }
@@ -1598,6 +2333,7 @@ $("b-lang").onclick = () => {
 $("b-refresh").onclick = () => view === "meet" ? meetLoad(false) : load(false);
 $("b-cfg").onclick = showConfig;
 $("b-pptx").onclick = exportPptx;
+$("b-xlsx").onclick = exportXlsx;
 $("b-print").onclick = () => window.print();
 $("b-tr").onclick = async () => {
   const [s, g] = trPair();
@@ -1612,7 +2348,26 @@ $("b-tr").onclick = async () => {
   render();
 };
 $("c-ai").onchange = syncAiFields;
+$("c-src").onchange = syncSrcFields;
+$("c-xl-login").onclick = () => { saveXlCfg(); xlLogin().catch(e => showMsg(e.message)); };
+$("b-xl-open").onclick = () => window.open(xlUrl(), "_blank", "noopener");
+$("b-xl-file").onclick = () => xlLinkFile().catch(e => { if (e.name !== "AbortError") showMsg(e.message); });
+$("b-xl-imp").onclick = () => { xlHandle = null; idb("readwrite", s => s.delete("xlh")).catch(() => {}); $("xl-file").click(); };
+$("xl-file").onchange = async ev => {
+  const f = ev.target.files[0];
+  ev.target.value = "";
+  if (!f) return;
+  try {
+    const items = xlItems(await xlRead(f));
+    localStorage.setItem("bmr_src", "excel");
+    localStorage.setItem("bmr_xl_data", JSON.stringify(items));
+    localStorage.setItem("bmr_xl_name", f.name.replace(/\.xlsx$/i, ""));
+    xlLoad(false);
+    toast(t("xl_imported") + items.length);
+  } catch (e) { showMsg(t("xl_bad") + e.message); }
+};
 $("c-save").onclick = () => {
+  saveXlCfg();
   const t = $("c-token").value.trim();
   if (t) localStorage.setItem("bmr_token", t);
   localStorage.setItem("bmr_board", $("c-board").value.trim() || DEFAULT_BOARD);
@@ -1622,6 +2377,7 @@ $("c-save").onclick = () => {
   localStorage.setItem("bmr_ai", $("c-ai").value);
   localStorage.setItem("bmr_ai_url", $("c-ai-url").value.trim());
   $("c-token").value = "";
+  if (src() === "excel" && xlCfg("client") && !xlHasLogin()) { xlLogin().catch(e => showMsg(e.message)); return; }
   load(false);
 };
 
@@ -1634,8 +2390,11 @@ setInterval(() => {
 
 document.body.insertAdjacentHTML("beforeend", `<datalist id="meses">${MESES.map(m => `<option value="${m}">`).join("")}</datalist>`);
 applyLang();
-load(false);
-if (token()) meetLoad(true); // carga en segundo plano para mostrar la insignia de alertas
+(async () => {
+  await xlCallback(); // si volvemos de Microsoft con ?code=..., cambia el código por el token
+  load(false);
+  if (token()) meetLoad(true); // carga en segundo plano para mostrar la insignia de alertas
+})();
 </script>
 </body>
 </html>
