@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- CSP: solo scripts propios (incluye pptxgen.bundle.js local); conexiones solo a Monday y al corrector.
      Si usas un corrector LanguageTool propio, agrega su dominio en connect-src. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.languagetool.org; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.workers.dev https://api.languagetool.org; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>BMR · Business Monthly Review</title>
 <script src="pptxgen.bundle.js"></script>
@@ -539,7 +539,20 @@ let pending = 0;
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-// Sesión OAuth de monday: la lleva servir.ps1 (secret y tokens cifrados con DPAPI); el navegador solo llama a /monday/graphql.
+// Sesión OAuth de monday: la lleva servir.ps1 en localhost, o el Cloudflare Worker (carpeta worker/) cuando la página
+// está publicada (GitHub Pages). El secret y los tokens nunca llegan al navegador; aquí solo se guarda un id de sesión.
+const WORKER_URL = "https://bmr-monday.yeimi-celis.workers.dev";   // URL del Worker, sin "/" final. Ej.: "https://bmr-monday.tu-cuenta.workers.dev"
+const IS_LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const API = IS_LOCAL ? "" : WORKER_URL;
+const SID_KEY = "bmr-monday-sid";
+const apiFetch = (path, opts = {}) => {
+  const sid = IS_LOCAL ? "" : localStorage.getItem(SID_KEY);
+  return fetch(API + path, sid ? { ...opts, headers: { ...opts.headers, Authorization: "Bearer " + sid } } : opts);
+};
+if (/^#session=[\w-]+$/.test(location.hash)) { // volvemos del Worker con la sesión iniciada
+  localStorage.setItem(SID_KEY, location.hash.slice(9));
+  history.replaceState(null, "", location.pathname + location.search);
+}
 const moSess = { configured: false, signedIn: false };
 const token = () => moSess.signedIn ? "oauth" : "";
 const boardId = () => DEFAULT_BOARD;
@@ -550,7 +563,7 @@ function showMsg(t) { const m = $("msg"); m.textContent = t || ""; m.style.displ
 async function gql(query, variables) {
   let res;
   try { // todo pasa por servir.ps1 (mismo origen), que guarda los tokens de la sesión OAuth
-    res = await fetch("/monday/graphql", {
+    res = await apiFetch("/monday/graphql", {
       method: "POST",
       headers: { "Content-Type": "application/json", "API-Version": "2024-01" },
       body: JSON.stringify({ query, variables })
@@ -1975,10 +1988,11 @@ $("b-tr").onclick = activarTraduccion;
 $("c-mo-login").onclick = () => {
   if (!/^https?:$/.test(location.protocol)) return showMsg(t("mo_http"));
   if (!moSess.configured) return showMsg(t("mo_noconf"));
-  location.href = "/monday/login";
+  location.href = API + "/monday/login" + (IS_LOCAL ? "" : "?return=" + encodeURIComponent(location.origin + location.pathname));
 };
 $("b-logout").onclick = async () => {
-  try { await fetch("/monday/logout", { method: "POST" }); } catch (e) {}
+  try { await apiFetch("/monday/logout", { method: "POST" }); } catch (e) {}
+  localStorage.removeItem(SID_KEY);
   moSess.signedIn = false; showConfig();
 };
 
@@ -1992,8 +2006,8 @@ setInterval(() => {
 document.body.insertAdjacentHTML("beforeend", `<datalist id="meses">${MESES.map(m => `<option value="${m}">`).join("")}</datalist>`);
 applyLang();
 async function moStatus() {
-  if (!/^https?:$/.test(location.protocol)) return;
-  try { Object.assign(moSess, await (await fetch("/monday/status")).json()); } catch (e) {}
+  if (!/^https?:$/.test(location.protocol) || (!IS_LOCAL && !WORKER_URL)) return;
+  try { Object.assign(moSess, await (await apiFetch("/monday/status")).json()); } catch (e) {}
 }
 function paintMoSess() {
   $("mo-oauth-st").textContent = t(moSess.configured ? "mo_off" : "mo_noconf");
