@@ -1,0 +1,6 @@
+# Secretos y tokens de monday (cifrados con DPAPI, pero no deben subirse)
+monday-config.json
+monday-tokens.json
+
+# Datos reales del BMR
+*.xlsx
