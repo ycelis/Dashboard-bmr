@@ -61,6 +61,23 @@ Cómo funciona: el navegador nunca ve el secret ni los tokens. `servir.ps1` hace
 
 Sin confirmar con una cuenta real: que una segunda persona pueda autorizar la app, que los scopes cubran todas las escrituras (si una escritura falla por permisos, añade el scope más específico, por ejemplo `items:create`, y vuelve a iniciar sesión), y la primera renovación automática tras un día. Si monday exige que un administrador instale la app, hazlo desde *Developers*.
 
+## Publicado en GitHub Pages (link público)
+
+En GitHub Pages no existe `servir.ps1`, así que el login de monday lo hace un **Cloudflare Worker** gratuito ([`worker/worker.js`](worker/worker.js)). El secret y los tokens viven solo en el Worker; el navegador guarda únicamente un id de sesión aleatorio (`localStorage`). En `localhost` se sigue usando `servir.ps1` sin cambios.
+
+1. **Crea el Worker** en [dash.cloudflare.com](https://dash.cloudflare.com) → *Workers & Pages* → *Create* → *Hello World*. Pega el contenido de `worker/worker.js` y despliega. Anota su URL, por ejemplo `https://bmr-monday.tu-cuenta.workers.dev`.
+2. **Crea un KV**: *Storage & Databases* → *KV* → *Create* (nombre `bmr-sessions`). En el Worker → *Settings* → *Bindings* → *Add* → *KV namespace*, con el nombre de variable exacto `SESSIONS`.
+3. **Variables del Worker** (*Settings* → *Variables and secrets*):
+   - `CLIENT_ID` (texto): el Client ID de la app de monday.
+   - `CLIENT_SECRET` (**Secret**): el Client secret.
+   - `ALLOWED_ORIGIN` (texto): origen de tu página, sin `/` final y sin ruta. Ej.: `https://usuario.github.io`.
+   - `SCOPE` (opcional): si se omite se usan los scopes por defecto.
+4. **En la app de monday** (*Developers*): añade en *Redirect URLs*, además de la de localhost, `https://bmr-monday.tu-cuenta.workers.dev/monday/callback` (la URL de tu Worker + `/monday/callback`). Guarda y activa la versión.
+5. **En `index.html`**: pon la URL del Worker en la constante `WORKER_URL` (sin `/` final), y sube los cambios a GitHub.
+6. Abre el link de GitHub Pages → **Iniciar sesión con monday**.
+
+Notas: el Worker rechaza peticiones que no vengan de `ALLOWED_ORIGIN`. Si usas un dominio propio del Worker (no `*.workers.dev`), agrégalo en `connect-src` del CSP de `index.html`.
+
 ## Notas
 
 - Los gerentes deben tener permiso de edición en el tablero de Monday.

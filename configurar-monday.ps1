@@ -27,4 +27,4 @@ if (-not $scope) { $scope = $defaultScope }
 
 Write-Host ""
 Write-Host "Listo. Guardado (secret cifrado) en monday-config.json." -ForegroundColor Green
-Write-Host "Abre el dashboard con 'Abrir dashboard.cmd', ve a Configuracion, elige 'Monday (tablero)' y pulsa 'Iniciar sesion con monday'."
+Write-Host "Cierra y vuelve a abrir el dashboard con 'Abrir dashboard.cmd' y pulsa 'Iniciar sesion con monday'."
